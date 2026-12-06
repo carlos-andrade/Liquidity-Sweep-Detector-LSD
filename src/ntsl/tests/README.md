@@ -1,7 +1,7 @@
 # Testes mínimos NTSL — Profit One 5.0.4.43
 
 **Projeto:** Liquidity Sweep Detector (LSD)  
-**Status:** cinco smoke tests compilados; validação comparativa e de sessão pendente  
+**Status:** cinco smoke tests compilados; auditoria semântica corrigida; testes de Quantity/QuantityVol e sessão pendentes  
 **Ambiente-alvo:** Profit One 5.0.4.43 — licença Cliente
 
 ## Objetivo
@@ -15,6 +15,9 @@ Isolar cada dependência NTSL antes de integrá-la ao LSD-CORE-ONE. Cada arquivo
 3. `LSD_P1_003_TRADES.src` — função Trades.
 4. `LSD_P1_004_FINANCIALVOL.src` — FinancialVol(False, False).
 5. `LSD_P1_005_VWAP_DAILY.src` — VWAP(1).
+6. `LSD_P1_006_QUANTITY.src` — Quantity (contratos por candle).
+7. `LSD_P1_007_QUANTITYVOL.src` — QuantityVol(False, False).
+8. `LSD_P1_008_SESSION_GATE.src` — Time() >= 09:00.
 
 Não juntar os cinco testes em um único script. O isolamento permite identificar exatamente qual símbolo ou função não compila.
 
@@ -33,12 +36,18 @@ Não juntar os cinco testes em um único script. O isolamento permite identifica
 | Teste | Comparação/critério |
 |---|---|
 | OHLC | Quatro plots acompanham Close, High, Low e Open do candle |
-| Volume | Plot acompanha o volume da barra e a série nativa |
+| Volume | Plot acompanha volume financeiro por candle, conforme manual |
+| Quantity | Plot acompanha contratos negociados por candle |
+| QuantityVol | Comparar com indicador Volume Quantidade nativo |
+| Session Gate | Gate fica 0 antes de 09:00 e 1 a partir de candle cuja abertura é >= 09:00 |
 | Trades | Plot acompanha o indicador Negócios na mesma periodicidade |
 | FinancialVol | Comparar com Volume Financeiro nativo, mantendo as mesmas opções |
 | VWAP | Comparar com VWAP diária nativa e verificar horário/escopo do reset |
 
 ## Limites
+
+- Segundo o Manual NTSL 4.4, `Volume` é volume financeiro; `Quantity` é quantidade de contratos por candle. Não confundir as duas séries.
+- `FinancialVol` é uma função de volume financeiro; `QuantityVol` é a função de volume quantidade.
 
 - Os arquivos não enviam ordens.
 - Não utilizam PRINT nem ConsoleLog.
@@ -55,3 +64,6 @@ Não juntar os cinco testes em um único script. O isolamento permite identifica
 | Trades | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Série plotada em gráfico 60000T; comparar com Negócios nativo e conferir barras incompletas |
 | FinancialVol | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Série plotada; comparar numericamente com Volume Financeiro nativo e confirmar unidade |
 | VWAP diária | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Linha plotada; comparar com VWAP nativa e verificar âncora às 09:00 BRT |
+| Quantity | PENDENTE | PENDENTE | — | — |
+| QuantityVol | PENDENTE | PENDENTE | — | — |
+| Session Gate | PENDENTE | PENDENTE | — | Em gráfico 60000T, observar barra que atravessa 09:00 |
