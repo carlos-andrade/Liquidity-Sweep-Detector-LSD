@@ -4,7 +4,7 @@
 **Alvo:** Profit One 5.0.4.43 (licença Cliente)  
 **Branch:** main  
 **Marco:** M0 — Smoke tests de compatibilidade NTSL  
-**Estado:** primeiro smoke test compilado pelo usuário; validação visual dos plots ainda pendente
+**Estado:** dois smoke tests compilados pelo usuário; verificação numérica das séries ainda pendente
 
 ## 1. Objetivo do marco
 
@@ -40,13 +40,21 @@ Os protótipos foram escritos a partir do Manual NTSL 4.4 fornecido no projeto:
 - **Evidência:** captura de tela enviada pelo usuário em 2026-12-06; não foi exibida mensagem de erro do compilador.
 - **Conclusão:** primeira dependência OHLC aceita pelo compilador nesse ambiente. Ainda não equivale à validação de todos os valores em execução.
 
+### P1-002 — Volume
+
+- **Compilação:** PASS — usuário confirmou que `LSD_P1_002_VOLUME.src` compilou no Profit One 5.0.4.43.
+- **Execução/plot:** PASS parcial — a captura mostra o indicador LSD com uma série plotada e escala numérica, consistente com a execução do indicador.
+- **Validação numérica:** PENDENTE — ainda não foi comparado candle a candle com a série de volume nativa do Profit.
+- **Evidência:** captura de tela enviada pelo usuário em 2026-12-06.
+- **Conclusão:** o acesso à série Volume compila e produz saída visual; a equivalência numérica com a referência nativa ainda precisa ser confirmada.
+
 ### Demais smoke tests
 
-Volume, Trades(), FinancialVol(False, False) e VWAP(1) permanecem PENDENTES de compilação e execução.
+Trades(), FinancialVol(False, False) e VWAP(1) permanecem PENDENTES de compilação e execução.
 
 ## 5. Próximo marco
 
-Após confirmar visualmente os quatro plots OHLC e receber os resultados dos quatro smoke tests restantes:
+Após concluir as comparações numéricas de OHLC/Volume e receber os resultados dos três smoke tests restantes:
 1. corrigir apenas incompatibilidades comprovadas;
 2. validar reset diário às 09:00 BRT usando Date()/Time() do candle;
 3. implementar a máquina de estados do sweep/reclaim/acceptance;
