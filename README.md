@@ -2,90 +2,92 @@
 
 **Projeto:** Liquidity Sweep Detector — LSD  
 **Estado:** investigação e especificação inicial  
-**Versão documental:** 0.1.0  
-**Data de início:** 2026-12-06  
+**Versão documental:** 0.2.0  
+**Data de atualização:** 2026-12-06  
 **Branch principal:** `main`
 
 ## Objetivo
 
-Investigar, especificar e futuramente implementar um sistema de análise intraday capaz de:
+Investigar, especificar e implementar um sistema intraday capaz de mapear referências de liquidez, detectar varreduras, avaliar a resposta do preço ao fluxo e classificar reversão, continuação ou ausência de confirmação.
 
-1. Mapear regiões de liquidez potencial.
-2. Detectar varreduras de liquidez (*liquidity sweeps*).
-3. Avaliar evidências de absorção e exaustão do fluxo agressor.
-4. Distinguir rejeição do nível rompido de aceitação/continuação.
-5. Confirmar ou invalidar hipóteses de reversão após a varredura.
+O projeto não presume que toda violação de máxima/mínima seja manipulação. “Caça-stop” é expressão operacional informal; o sistema mede eventos observáveis e não atribui intenção a participantes.
 
-O projeto não presume que toda violação de máxima ou mínima seja manipulação. O termo **caça-stop** será tratado como expressão operacional informal; o sistema observará eventos de preço, volume, agressão e liquidez que possam ser medidos.
+## Requisito de plataforma obrigatório
 
-## Escopo inicial
+**A plataforma mínima suportada é Profit One.** O LSD deverá funcionar no Profit One e manter compatibilidade progressiva com Profit Pro e Profit Ultra.
 
-- Mercado prioritário de estudo: contratos futuros da B3, especialmente WINFUT.
+- Profit One: núcleo funcional obrigatório; não depender de funções exclusivas de Pro/Ultra/Scalper.
+- Profit Pro: pode habilitar módulos adicionais de agressão, se a licença e a versão disponibilizarem as funções.
+- Profit Ultra: pode habilitar extensões adicionais, sem torná-las dependências do núcleo.
+
+Toda função NTSL deverá ser classificada por disponibilidade e validada por compilação e execução em cada produto. “Disponível no manual” não equivale a teste concluído na instalação.
+
+## Mercado e ambiente prioritários
+
+- Mercado inicial: WINFUT (B3).
 - Ambiente: intraday / Day Trade.
-- Abordagem: sistema combinado, com detecção do evento e confirmação posterior.
-- Plataforma-alvo a avaliar: Profit/Nelogica e linguagem NTSL, após validação das capacidades reais de dados e execução.
-- Pesquisa quantitativa e validação histórica precedem qualquer sinal operacional.
+- Plataforma-alvo: Profit One em diante.
+- Linguagem: NTSL, respeitando o subconjunto compatível com Profit One.
+- Abordagem: sistema combinado — sweep + evidências de resposta do fluxo + confirmação pós-evento.
 
-## Princípio arquitetural aprovado
+## Arquitetura aprovada
 
-O LSD será dividido em três decisões independentes:
+1. **Liquidity Mapping:** níveis de referência conhecidos em tempo real.
+2. **Sweep Detection:** violação mensurável sem exigir reversão.
+3. **Price/Volume Response:** volume, negócios e deslocamento do preço.
+4. **Order Flow Extensions:** agressão e delta quando a versão permitir; opcionais no núcleo One.
+5. **VWAP Context:** contexto intraday, com reinício/sessão testados.
+6. **Confirmation Engine:** reclaim, aceitação, continuação, invalidação e expiração.
+7. **Evaluation:** replay, backtest possível, custos, slippage e validação fora da amostra.
 
-1. **Detecção de Liquidity Sweep:** identifica a violação de uma referência de liquidez e registra sua geometria.
-2. **Evidência de absorção:** avalia se o fluxo agressor encontra resistência e se o deslocamento do preço é desproporcional ao volume negociado.
-3. **Confirmação pós-sweep:** avalia recuperação/rejeição do nível, estrutura subsequente e contexto de mercado.
+## Camadas de compatibilidade
 
-A saída combinada poderá classificar o evento como:
+| Camada | Plataforma mínima | Conteúdo |
+|---|---|---|
+| LSD-CORE | Profit One | preço, OHLC, volume, negócios e regras estruturais |
+| LSD-BOOK-L1 | Profit One, após teste | melhor bid/ask, quantidades e spread; OFI L1 somente se a amostragem temporal for confiável |
+| LSD-DELTA | Profit Pro ou superior, conforme manual/licença | agressão compradora/vendedora e delta |
+| LSD-ADVANCED | Profit Ultra/recursos adicionais | volume por preço e outras extensões efetivamente disponíveis |
+
+A falta de Delta/OFI não pode impedir a detecção estrutural no Profit One. O sistema deverá declarar quais evidências estão disponíveis e não inventar proxies.
+
+## Classificações
 
 - `SWEEP_BULLISH_CANDIDATE`
 - `SWEEP_BEARISH_CANDIDATE`
 - `BREAKOUT_CONTINUATION`
+- `REVERSAL_CONFIRMED_BULLISH`
+- `REVERSAL_CONFIRMED_BEARISH`
 - `NO_CONFIRMATION`
 - `INVALIDATED`
+- `EXPIRED`
 
-Esses estados são rótulos de pesquisa, não recomendações automáticas de compra ou venda.
+São estados de pesquisa, não recomendações automáticas de compra/venda.
 
-## Módulos previstos
+## Documentação
 
-| Módulo | Responsabilidade |
-|---|---|
-| Liquidity Mapping | Identificar máximas/mínimas anteriores, iguais, da sessão e outras referências configuradas |
-| Sweep Detection | Detectar violação, excursão e retorno/aceitação além do nível |
-| Volume Analysis | Medir volume financeiro, volume negociado e deslocamento por unidade de volume |
-| Delta & Absorption | Analisar agressão compradora/vendedora, delta e possíveis padrões de absorção |
-| VWAP Context | Medir distância, inclinação, recuperação e rejeição da VWAP |
-| Volatility Context | Incorporar contexto de volatilidade; VIX como variável externa, não gatilho isolado |
-| Reversal Confirmation | Confirmar ou invalidar a hipótese de reversão |
-| Evaluation | Backtest, métricas, custos, estabilidade e análise fora da amostra |
+- `docs/ARCHITECTURE.md`: arquitetura técnica.
+- `docs/SPECIFICATION_V1.md`: requisitos funcionais V1.
+- `docs/MATHEMATICAL_MODEL_V1.md`: definições matemáticas iniciais.
+- `docs/RESEARCH_NOTES.md`: investigação e referências.
+- `docs/DATA_REQUIREMENTS.md`: dados e qualidade.
+- `docs/NTSL_COMPATIBILITY_AUDIT.md`: compatibilidade por produto.
+- `docs/VALIDATION_PLAN.md`: protocolo de validação.
+- `docs/GLOSSARY.md`: glossário.
 
 ## Regras de rigor
 
-- Não inferir intenção de participantes a partir apenas do gráfico.
-- Não chamar todo rompimento de caça-stop.
-- Não tratar divergência de Cumulative Delta como prova isolada de absorção.
-- Não usar VIX como confirmação direta do fluxo do WINFUT.
-- Separar claramente observação, hipótese, confirmação e sinal.
-- Incluir custos, slippage, liquidez, horário e eventos macroeconômicos na validação.
-- Não declarar rentabilidade ou vantagem estatística sem evidência reproduzível.
-- Registrar fontes, data de consulta, premissas, limitações e decisões de pesquisa.
-- Nenhum parâmetro será considerado definitivo antes de teste.
-
-## Estrutura documental
-
-- `docs/ARCHITECTURE.md`: arquitetura funcional e fluxo de decisão.
-- `docs/SPECIFICATION_V1.md`: requisitos e especificação funcional V1.
-- `docs/RESEARCH_NOTES.md`: conceitos, hipóteses, achados e referências de pesquisa.
-- `docs/DATA_REQUIREMENTS.md`: campos, hierarquia e qualidade dos dados necessários.
-- `docs/NTSL_COMPATIBILITY_AUDIT.md`: auditoria documental das funções NTSL 4.4 para Profit Pro.
-- `docs/VALIDATION_PLAN.md`: desenho de testes e critérios de validação.
-- `docs/GLOSSARY.md`: vocabulário e definições operacionais.
+- Profit One é requisito de aceitação, não uma opção futura.
+- Não depender de funções exclusivas do Pro/Ultra/Scalper no núcleo.
+- Não inferir intenção/manipulação pelo gráfico.
+- Não confundir volume, Trade Delta, Cumulative Delta e OFI.
+- Não chamar snapshot L1 de OFI completo.
+- Não usar VIX como gatilho isolado.
+- Não misturar sessões nas estatísticas com reinício diário.
+- Sem look-ahead, repainting ou otimização no conjunto final de teste.
+- Registrar fontes, versão, limitações, parâmetros e resultados negativos.
+- Não declarar rentabilidade sem validação reproduzível.
 
 ## Estado atual
 
-Aprovada a abordagem combinada: detectar a varredura, avaliar absorção e exigir confirmação pós-sweep. A primeira rodada de pesquisa documentou evidências acadêmicas sobre cascatas de stops, impacto de OFI, capacidades descritas pela Nelogica, especificações do WIN na B3 e o papel correto do VIX. A implementação ainda não foi iniciada. A disponibilidade documental de funções de agressão, VWAP e topo do livro foi identificada no manual NTSL 4.4; compilação, licença efetiva, atualização em tempo real e histórico permanecem pendentes de prova técnica.
-
-## Próximas etapas
-
-1. Auditar a documentação NTSL da versão de Profit utilizada.
-2. Criar uma matriz de disponibilidade: candles, negócios, agressor, delta, bid/ask, profundidade, VWAP.
-3. Formalizar matematicamente sweep, reclaim, acceptance e invalidação.
-4. Definir protocolo de rotulagem e teste histórico sem look-ahead.
+Governança e documentação inicial estabelecidas. A pesquisa de microestrutura está em andamento. O requisito Profit One foi elevado a critério obrigatório. Ainda não há implementação compilada nem teste de compatibilidade realizado na plataforma.
