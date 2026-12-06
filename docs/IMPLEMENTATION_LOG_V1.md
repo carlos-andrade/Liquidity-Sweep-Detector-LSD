@@ -4,7 +4,7 @@
 **Alvo:** Profit One 5.0.4.43 (licença Cliente)  
 **Branch:** main  
 **Marco:** M0 — Smoke tests de compatibilidade NTSL  
-**Estado:** dois smoke tests compilados pelo usuário; verificação numérica das séries ainda pendente
+**Estado:** três smoke tests compilados pelo usuário; validação comparativa dos valores ainda pendente
 
 ## 1. Objetivo do marco
 
@@ -48,9 +48,18 @@ Os protótipos foram escritos a partir do Manual NTSL 4.4 fornecido no projeto:
 - **Evidência:** captura de tela enviada pelo usuário em 2026-12-06.
 - **Conclusão:** o acesso à série Volume compila e produz saída visual; a equivalência numérica com a referência nativa ainda precisa ser confirmada.
 
+### P1-003 — Trades()
+
+- **Compilação:** PASS — usuário confirmou que `LSD_P1_003_TRADES.src` compilou no Profit One 5.0.4.43.
+- **Execução/plot:** PASS parcial — a captura mostra uma série numérica plotada, com valores próximos de 60 mil em diversos segmentos e redução nos trechos finais/parciais.
+- **Contexto do gráfico:** WINFUT em gráfico de 60000T. Como o gráfico é baseado em contagem de negócios, os valores observados próximos de 60 mil são coerentes com esse contexto, mas não constituem validação independente da função.
+- **Validação numérica:** PENDENTE — comparar Trades() barra a barra com a ferramenta Negócios ou fonte nativa equivalente, confirmando unidade e tratamento de barras incompletas.
+- **Evidência:** captura de tela enviada pelo usuário em 2026-12-06.
+- **Conclusão:** a função compila e produz saída visual no ambiente-alvo; equivalência numérica ainda não certificada.
+
 ### Demais smoke tests
 
-Trades(), FinancialVol(False, False) e VWAP(1) permanecem PENDENTES de compilação e execução.
+FinancialVol(False, False) e VWAP(1) permanecem PENDENTES de compilação e execução.
 
 ## 5. Próximo marco
 
