@@ -1,0 +1,11 @@
+// LIQUIDITY SWEEP DETECTOR — LSD
+// Smoke test P1-001/P1-002: séries básicas OHLC.
+// Alvo: Profit One 5.0.4.43
+// Não envia ordens. Não utiliza PRINT/ConsoleLog.
+
+begin
+  Plot(Close);
+  Plot2(High);
+  Plot3(Low);
+  Plot4(Open);
+end
