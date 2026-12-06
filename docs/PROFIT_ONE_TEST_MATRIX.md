@@ -40,8 +40,13 @@ Antes dos testes, anotar:
 | P1-014 | Ausência de função opcional | Núcleo continua compilando e executando |
 | P1-015 | FinancialVol(False, False) | **PASS parcial — compilou e produziu plot; comparação numérica/unidade com Volume Financeiro nativo pendente** |
 | P1-016 | VWAP na abertura operacional | **PENDENTE — verificar se VWAP(1) inclui somente dados desde 09:00 BRT** |
+| P1-017 | Série Quantity | Compila e coincide com contratos negociados por candle |
+| P1-018 | QuantityVol(False, False) | Compila e coincide com indicador Volume Quantidade |
+| P1-019 | Session Gate por Time() | Identifica candles cuja abertura é >= 09:00; avaliar barra atemporal de fronteira |
 
 ## 4. Testes negativos
+
+- Barra atemporal iniciada antes das 09:00 e encerrada depois das 09:00; não atribuir todo o conteúdo à sessão regular.
 
 - Sem negócios na barra.
 - Dados de pré-abertura entre 08:55 e 09:00.
