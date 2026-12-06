@@ -1,0 +1,57 @@
+# Testes mínimos NTSL — Profit One 5.0.4.43
+
+**Projeto:** Liquidity Sweep Detector (LSD)  
+**Status:** fontes preparadas; compilação e execução pendentes  
+**Ambiente-alvo:** Profit One 5.0.4.43 — licença Cliente
+
+## Objetivo
+
+Isolar cada dependência NTSL antes de integrá-la ao LSD-CORE-ONE. Cada arquivo deve ser criado/importado como indicador separado no Editor de Estratégias.
+
+## Ordem de execução
+
+1. `LSD_P1_001_OHLC.src` — séries Close, High, Low e Open.
+2. `LSD_P1_002_VOLUME.src` — série Volume.
+3. `LSD_P1_003_TRADES.src` — função Trades.
+4. `LSD_P1_004_FINANCIALVOL.src` — FinancialVol(False, False).
+5. `LSD_P1_005_VWAP_DAILY.src` — VWAP(1).
+
+Não juntar os cinco testes em um único script. O isolamento permite identificar exatamente qual símbolo ou função não compila.
+
+## Procedimento no Profit One
+
+1. Abrir o Editor de Estratégias.
+2. Criar um indicador novo.
+3. Copiar o conteúdo de apenas um arquivo `.src`.
+4. Compilar.
+5. Se compilar, inserir em um gráfico intraday de WINFUT.
+6. Comparar o resultado com a série/indicador nativo correspondente.
+7. Registrar PASS, FAIL ou NOT AVAILABLE e guardar a mensagem exata do compilador.
+
+## Critérios específicos
+
+| Teste | Comparação/critério |
+|---|---|
+| OHLC | Quatro plots acompanham Close, High, Low e Open do candle |
+| Volume | Plot acompanha o volume da barra e a série nativa |
+| Trades | Plot acompanha o indicador Negócios na mesma periodicidade |
+| FinancialVol | Comparar com Volume Financeiro nativo, mantendo as mesmas opções |
+| VWAP | Comparar com VWAP diária nativa e verificar horário/escopo do reset |
+
+## Limites
+
+- Os arquivos não enviam ordens.
+- Não utilizam PRINT nem ConsoleLog.
+- Compilar não equivale a validar o valor retornado.
+- O teste VWAP(1) não prova, sozinho, que a VWAP começa às 09:00 BRT. Essa verificação exige comparação explícita na abertura e durante o pregão.
+- Se o Profit One rejeitar uma função, não substituir silenciosamente por uma aproximação. Registrar a incompatibilidade e rever a arquitetura.
+
+## Registro de resultados
+
+| Arquivo | Compilação | Execução | Evidência | Observação |
+|---|---|---|---|---|
+| OHLC | PENDENTE | PENDENTE | — | — |
+| Volume | PENDENTE | PENDENTE | — | — |
+| Trades | PENDENTE | PENDENTE | — | — |
+| FinancialVol | PENDENTE | PENDENTE | — | — |
+| VWAP diária | PENDENTE | PENDENTE | — | — |
