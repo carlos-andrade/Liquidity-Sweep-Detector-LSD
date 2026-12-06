@@ -12,7 +12,7 @@ O LSD-CORE-ONE deve funcionar no Profit One sem depender de funções exclusivas
 
 | Tier | Dados | Capacidade |
 |---|---|---|
-| T0 — BAR | OHLC, volume e ordenação temporal | Sweep, excursão, reclaim, acceptance e estrutura |
+| T0 — BAR | OHLC, Quantity/quantidade, Volume/financeiro e ordenação temporal | Sweep, excursão, reclaim, acceptance e estrutura |
 | T1 — CORE-ONE | T0 + Trades + FinancialVol + VWAP diária | Atividade, volume financeiro e contexto VWAP |
 | T2 — L1 SNAPSHOT | T1 + melhor bid/ask, tamanho e spread | Spread e contexto do topo; OFI só com sequência temporal adequada |
 | T3 — CLASSIFIED FLOW | T0/T1 + agressão classificada | Trade Delta e Cumulative Delta; extensão Pro/Ultra/Scalper |
@@ -23,10 +23,10 @@ A tier indica capacidade observacional, não confiança estatística.
 ## 3. Dados do núcleo Profit One
 
 - OHLC/preço e ordenação temporal;
-- volume negociado;
+- `Quantity` (contratos por candle) e/ou `QuantityVol(False, False)` (volume quantidade);
 - tick size do contrato;
 - Trades(), documentada em todas as versões;
-- FinancialVol(False, False), documentada em todas as versões;
+- `Volume` (série financeira) e `FinancialVol(False, False)` (função financeira com opções explícitas);
 - VWAP(1), documentada em todas as versões exceto Vector Basic e BA One;
 - sessão operacional e regra de reinício diário.
 
@@ -53,9 +53,9 @@ VolumeAtPrice é extensão dependente de Profit Ultra/Automação Premium ou sup
 
 ## 6. Distinções conceituais
 
-- **Volume:** quantidade negociada; não identifica agressor.
+- **Quantity / QuantityVol:** quantidade de contratos/títulos negociados; não identifica agressor.
+- **Volume / FinancialVol:** volume financeiro; não identifica agressor.
 - **Trades:** número de negócios; não identifica direção.
-- **FinancialVol:** volume financeiro segundo a definição do indicador nativo; não equivale a agressão.
 - **Trade Delta:** agressão compradora menos agressão vendedora, segundo classificação do feed.
 - **Cumulative Delta:** acumulação do Trade Delta na janela definida.
 - **OFI:** desequilíbrio de eventos de oferta/demanda no melhor bid/ask; requer sequência de alterações.
@@ -68,8 +68,12 @@ Sem Trades:
 - marcar contagem de negócios como indisponível.
 
 Sem FinancialVol:
-- manter volume quantitativo;
-- marcar volume financeiro como indisponível, sem fabricar valor.
+- avaliar a série `Volume` como fonte financeira alternativa após comparação;
+- marcar volume financeiro como indisponível se ambas as fontes falharem.
+
+Sem Quantity/QuantityVol:
+- manter apenas preço e volume financeiro;
+- desativar métricas normalizadas por contratos e VWAP própria ponderada por quantidade, até existir peso quantitativo confiável.
 
 Sem VWAP:
 - manter estrutura e volume;
