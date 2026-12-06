@@ -17,7 +17,7 @@ Isolar cada dependência NTSL antes de integrá-la ao LSD-CORE-ONE. Cada arquivo
 5. `LSD_P1_005_VWAP_DAILY.src` — VWAP(1).
 6. `LSD_P1_006_QUANTITY.src` — Quantity (contratos por candle).
 7. `LSD_P1_007_QUANTITYVOL.src` — QuantityVol(False, False).
-8. `LSD_P1_008_SESSION_GATE.src` — Time() >= 09:00.
+8. `LSD_P1_008_SESSION_GATE.src` — TimeExchange() >= 09:00 BRT.
 
 Não juntar os cinco testes em um único script. O isolamento permite identificar exatamente qual símbolo ou função não compila.
 
@@ -39,7 +39,7 @@ Não juntar os cinco testes em um único script. O isolamento permite identifica
 | Volume | Plot acompanha volume financeiro por candle, conforme manual |
 | Quantity | Plot acompanha contratos negociados por candle |
 | QuantityVol | Comparar com indicador Volume Quantidade nativo |
-| Session Gate | Gate fica 0 antes de 09:00 e 1 a partir de candle cuja abertura é >= 09:00 |
+| Session Gate | Gate fica 0 antes de 09:00 e 1 a partir de candle cuja abertura no timezone da bolsa é >= 09:00 |
 | Trades | Plot acompanha o indicador Negócios na mesma periodicidade |
 | FinancialVol | Comparar com Volume Financeiro nativo, mantendo as mesmas opções |
 | VWAP | Comparar com VWAP diária nativa e verificar horário/escopo do reset |
