@@ -1,0 +1,9 @@
+// LIQUIDITY SWEEP DETECTOR — LSD
+// Smoke test: série Quantity = contratos negociados por candle.
+// Referência: Manual NTSL 4.4, seção 4.2, página impressa 5.
+// Alvo: Profit One 5.0.4.43
+// Não envia ordens. Não utiliza PRINT/ConsoleLog.
+
+begin
+  Plot(Quantity);
+end
