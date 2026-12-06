@@ -169,8 +169,11 @@ begin
       end;
 
       // Uma barra que viola os dois lados não permite inferir a sequência
-      // intrabar apenas com OHLC. Preservar candidatos, sinalizar ambiguidade.
-      if NovoSweepSuperior and NovoSweepInferior then
+      // intrabar apenas com OHLC. A ambiguidade é medida pelos extremos da
+      // barra atual contra as duas referências congeladas, independentemente
+      // de já existir um evento ativo de uma das direções.
+      if (High >= ReferenciaMaxima + (TickSize * ExcursaoMinimaTicks)) and
+         (Low <= ReferenciaMinima - (TickSize * ExcursaoMinimaTicks)) then
         BarraAmbigua := true;
 
       // ======================================================================
