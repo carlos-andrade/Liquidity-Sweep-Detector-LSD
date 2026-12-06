@@ -1,7 +1,7 @@
 # Testes mínimos NTSL — Profit One 5.0.4.43
 
 **Projeto:** Liquidity Sweep Detector (LSD)  
-**Status:** oito smoke tests compilados; validação comparativa das séries e da transição temporal pendentes  
+**Status:** oito smoke tests compilados; P1-009 NEW_DAY criado e aguardando compilação  
 **Ambiente-alvo:** Profit One 5.0.4.43 — licença Cliente
 
 ## Objetivo
@@ -18,6 +18,7 @@ Isolar cada dependência NTSL antes de integrá-la ao LSD-CORE-ONE. Cada arquivo
 6. `LSD_P1_006_QUANTITY.src` — Quantity (contratos por candle).
 7. `LSD_P1_007_QUANTITYVOL.src` — QuantityVol(False, False).
 8. `LSD_P1_008_SESSION_GATE.src` — TimeExchange() >= 09:00 BRT.
+9. `LSD_P1_009_NEW_DAY.src` — mudança de data com Date <> Date[1].
 
 Não juntar os cinco testes em um único script. O isolamento permite identificar exatamente qual símbolo ou função não compila.
 
@@ -40,6 +41,7 @@ Não juntar os cinco testes em um único script. O isolamento permite identifica
 | Quantity | Plot acompanha contratos negociados por candle |
 | QuantityVol | Comparar com indicador Volume Quantidade nativo |
 | Session Gate | Gate fica 0 antes da abertura regular e 1 a partir de 09:00 BRT; validar no histórico real do Profit One |
+| Novo dia | `NovoDia` fica verdadeiro na primeira barra cuja `Date` difere de `Date[1]`; os estados/acumuladores são reinicializados |
 | Trades | Plot acompanha o indicador Negócios na mesma periodicidade |
 | FinancialVol | Comparar com Volume Financeiro nativo, mantendo as mesmas opções |
 | VWAP | Comparar com VWAP diária nativa e verificar horário/escopo do reset |
@@ -66,4 +68,5 @@ Não juntar os cinco testes em um único script. O isolamento permite identifica
 | VWAP diária | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Linha plotada; comparar com VWAP nativa e verificar âncora às 09:00 BRT |
 | Quantity | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Compilou e gerou série plotada; comparar numericamente com a referência nativa de quantidade |
 | QuantityVol | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Compilou e gerou série plotada; comparar com Volume Quantidade nativo e Quantity |
-| Session Gate | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Plot 1,00 nas barras visíveis; plot 1,00 nas barras visíveis; validar transição 0→1 em histórico anterior à abertura; não presumir candle atravessando a fronteira |
+| Session Gate | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Plot 1,00 nas barras visíveis; validar transição 0→1 em histórico anterior à abertura |
+| New Day | PENDENTE | PENDENTE | — | Script P1-009 criado conforme lógica Date <> Date[1]; aguardando compilação no Profit One |
