@@ -1,7 +1,7 @@
 # Testes mínimos NTSL — Profit One 5.0.4.43
 
 **Projeto:** Liquidity Sweep Detector (LSD)  
-**Status:** oito smoke tests compilados; P1-009 NEW_DAY criado e aguardando compilação  
+**Status:** nove smoke tests compilados; P1-009 NEW_DAY compilado e com pulso visual observado  
 **Ambiente-alvo:** Profit One 5.0.4.43 — licença Cliente
 
 ## Objetivo
@@ -69,4 +69,4 @@ Não juntar os cinco testes em um único script. O isolamento permite identifica
 | Quantity | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Compilou e gerou série plotada; comparar numericamente com a referência nativa de quantidade |
 | QuantityVol | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Compilou e gerou série plotada; comparar com Volume Quantidade nativo e Quantity |
 | Session Gate | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Plot 1,00 nas barras visíveis; validar transição 0→1 em histórico anterior à abertura |
-| New Day | PENDENTE | PENDENTE | — | Script P1-009 criado conforme lógica Date <> Date[1]; aguardando compilação no Profit One |
+| New Day | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Compilou; pulso isolado 0→1 observado na mudança de data; confirmar alinhamento exato com primeira barra da nova data |
