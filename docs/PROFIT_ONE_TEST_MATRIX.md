@@ -38,7 +38,7 @@ Antes dos testes, anotar:
 | P1-012 | Ask/Bid/Size/Spread | Compila; valores e frequência de atualização registrados |
 | P1-013 | Replay | Estados não usam informação futura |
 | P1-014 | Ausência de função opcional | Núcleo continua compilando e executando |
-| P1-015 | FinancialVol(False, False) | Compila; valor comparado com Volume Financeiro nativo |
+| P1-015 | FinancialVol(False, False) | **PASS parcial — compilou e produziu plot; comparação numérica/unidade com Volume Financeiro nativo pendente** |
 | P1-016 | VWAP na abertura operacional | Confirmar que VWAP(1) inclui apenas dados a partir de 09:00 ou marcar incompatibilidade |
 
 ## 4. Testes negativos
@@ -68,4 +68,4 @@ Para cada teste:
 
 P1-001 a P1-009, P1-013 e P1-014 são obrigatórios para aprovar o núcleo estrutural. P1-010, P1-011 e P1-015 devem ser testados por estarem documentados como disponíveis no Profit One; se falharem no build/licença efetivos, registrar a falha e ativar a degradação documentada. P1-012 é extensão L1 e não bloqueia o núcleo. P1-016 define se VWAP diária pode ser usada como contexto sem violar a regra de sessão.
 
-Estado atualizado em 2026-12-06: P1-002 (OHLC) recebeu PASS de compilação; P1-003 (Volume) recebeu PASS de compilação e PASS parcial de execução visual. A comparação numérica da série Volume com o dado nativo permanece pendente. Trades() recebeu PASS de compilação e PASS parcial de execução visual; a comparação com Negócios nativo permanece pendente. FinancialVol e VWAP ainda não foram testados.
+Estado atualizado em 2026-12-06: P1-002 (OHLC) recebeu PASS de compilação; P1-003 (Volume) recebeu PASS de compilação e PASS parcial de execução visual. A comparação numérica da série Volume com o dado nativo permanece pendente. Trades() recebeu PASS de compilação e PASS parcial de execução visual; a comparação com Negócios nativo permanece pendente. FinancialVol(False, False) recebeu PASS de compilação e PASS parcial de execução visual; a comparação com Volume Financeiro nativo e a confirmação de unidade permanecem pendentes. VWAP ainda não foi testada.
