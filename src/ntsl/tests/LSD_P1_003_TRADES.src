@@ -1,0 +1,9 @@
+// LIQUIDITY SWEEP DETECTOR — LSD
+// Smoke test P1-011: quantidade de negócios por barra.
+// Referência: Manual NTSL 4.4, seção 20.147.
+// Alvo: Profit One 5.0.4.43
+// Não envia ordens. Não utiliza PRINT/ConsoleLog.
+
+begin
+  Plot(Trades);
+end
