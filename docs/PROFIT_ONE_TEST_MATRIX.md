@@ -41,7 +41,7 @@ Antes dos testes, anotar:
 | P1-015 | FinancialVol(False, False) | **PASS parcial — compilou e produziu plot; comparação numérica/unidade com Volume Financeiro nativo pendente** |
 | P1-016 | VWAP na abertura operacional | **PENDENTE — verificar se VWAP(1) inclui somente dados desde 09:00 BRT** |
 | P1-017 | Série Quantity | **PASS parcial — compilou e gerou plot no Profit One 5.0.4.43; comparação numérica com a série nativa pendente** |
-| P1-018 | QuantityVol(False, False) | Compila e coincide com indicador Volume Quantidade |
+| P1-018 | QuantityVol(False, False) | **PASS parcial — compilou e gerou plot no Profit One 5.0.4.43; comparação com Volume Quantidade nativo pendente** |
 | P1-019 | Session Gate por Time() | Usa TimeExchange() no timezone da bolsa; avaliar barra atemporal de fronteira |
 
 ## 4. Testes negativos
@@ -71,6 +71,6 @@ Para cada teste:
 
 ## 6. Regra de aprovação
 
-P1-001 a P1-009, P1-013 e P1-014 são obrigatórios para aprovar o núcleo estrutural. P1-010, P1-011 e P1-015 devem ser testados por estarem documentados como disponíveis no Profit One; se falharem no build/licença efetivos, registrar a falha e ativar a degradação documentada. P1-012 é extensão L1 e não bloqueia o núcleo. P1-016 define se VWAP diária pode ser usada como contexto sem violar a regra de sessão. P1-017 recebeu PASS de compilação e PASS parcial de execução visual em 2026-12-06; a equivalência numérica com a série nativa de quantidade ainda não foi certificada.
+P1-001 a P1-009, P1-013 e P1-014 são obrigatórios para aprovar o núcleo estrutural. P1-010, P1-011 e P1-015 devem ser testados por estarem documentados como disponíveis no Profit One; se falharem no build/licença efetivos, registrar a falha e ativar a degradação documentada. P1-012 é extensão L1 e não bloqueia o núcleo. P1-016 define se VWAP diária pode ser usada como contexto sem violar a regra de sessão. P1-017 recebeu PASS de compilação e PASS parcial de execução visual em 2026-12-06; a equivalência numérica com a série nativa de quantidade ainda não foi certificada. P1-018 recebeu PASS de compilação e PASS parcial de execução visual em 2026-12-06; a equivalência com Volume Quantidade nativo e Quantity ainda não foi certificada.
 
 Estado atualizado em 2026-12-06: P1-002 (OHLC) recebeu PASS de compilação; P1-003 (Volume) recebeu PASS de compilação e PASS parcial de execução visual. A comparação numérica da série Volume com o dado nativo permanece pendente. Trades() recebeu PASS de compilação e PASS parcial de execução visual; a comparação com Negócios nativo permanece pendente. FinancialVol(False, False) recebeu PASS de compilação e PASS parcial de execução visual; a comparação com Volume Financeiro nativo e a confirmação de unidade permanecem pendentes. VWAP(1) recebeu PASS de compilação e PASS parcial de execução visual; comparação com a VWAP nativa e validação da âncora às 09:00 BRT permanecem pendentes.
