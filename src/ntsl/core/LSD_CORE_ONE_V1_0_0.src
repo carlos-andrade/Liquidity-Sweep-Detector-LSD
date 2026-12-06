@@ -1,0 +1,121 @@
+// ============================================================================
+// LIQUIDITY SWEEP DETECTOR — LSD-CORE-ONE
+// Versão: 1.0.0-ALPHA
+// Plataforma mínima: Profit One 5.0.4.43
+// Ativo/perfil: WINFUT — gráfico intraday 60000T
+//
+// OBJETIVO DESTA BUILD
+// 1. Detectar mudança de data com a regra aprovada pelo usuário.
+// 2. Manter a sessão inativa antes das 09:00 BRT.
+// 3. Inicializar máxima/mínima na primeira barra com TimeExchange >= 09:00.
+// 4. Atualizar os extremos usando apenas barras da sessão atual.
+// 5. Marcar novos extremos sem classificá-los prematuramente como sweep.
+//
+// IMPORTANTE
+// - NovoTopo/NovoFundo são extensões de extremo, NÃO reversões confirmadas.
+// - Esta build NÃO calcula reclaim, acceptance, Delta, OFI ou VWAP própria.
+// - Não envia ordens.
+// - Não utiliza PRINT/ConsoleLog.
+// - Ainda não compilada pelo usuário no Profit One.
+// ============================================================================
+
+var
+  NovoDia          : Boolean;
+  SessaoAtiva      : Boolean;
+  MaximaSessao     : Float;
+  MinimaSessao     : Float;
+  ReferenciaMaxima : Float;
+  ReferenciaMinima : Float;
+  NovoTopo         : Boolean;
+  NovoFundo        : Boolean;
+
+begin
+
+  // --------------------------------------------------------------------------
+  // 1. DETECÇÃO DE NOVO DIA — REGRA DEFINIDA PELO USUÁRIO
+  // --------------------------------------------------------------------------
+  NovoDia := false;
+  if Date <> Date[1] then
+    NovoDia := true;
+
+  // --------------------------------------------------------------------------
+  // 2. RESET DIÁRIO — ESTADOS E EXTREMOS
+  // --------------------------------------------------------------------------
+  if NovoDia then
+  begin
+    SessaoAtiva := false;
+    MaximaSessao := 0;
+    MinimaSessao := 0;
+    ReferenciaMaxima := 0;
+    ReferenciaMinima := 0;
+  end;
+
+  NovoTopo := false;
+  NovoFundo := false;
+
+  // --------------------------------------------------------------------------
+  // 3. GATE DA SESSÃO — ABERTURA REGULAR WINFUT: 09:00 BRT
+  // --------------------------------------------------------------------------
+  if TimeExchange >= 900 then
+  begin
+
+    // Primeira barra operacional do dia: inicializa os extremos.
+    if not SessaoAtiva then
+    begin
+      SessaoAtiva := true;
+      MaximaSessao := High;
+      MinimaSessao := Low;
+    end
+    else
+    begin
+      // Guardar as referências ANTES de atualizar os extremos.
+      ReferenciaMaxima := MaximaSessao;
+      ReferenciaMinima := MinimaSessao;
+
+      // Extensão de máxima da sessão.
+      if High > ReferenciaMaxima then
+      begin
+        NovoTopo := true;
+        MaximaSessao := High;
+      end;
+
+      // Extensão de mínima da sessão.
+      if Low < ReferenciaMinima then
+      begin
+        NovoFundo := true;
+        MinimaSessao := Low;
+      end;
+    end;
+  end;
+
+  // --------------------------------------------------------------------------
+  // 4. SAÍDAS VISUAIS
+  // Plot 1: máxima da sessão
+  // Plot 2: mínima da sessão
+  // Plot 3: marcação na máxima quando há novo topo
+  // Plot 4: marcação na mínima quando há novo fundo
+  // --------------------------------------------------------------------------
+  if SessaoAtiva then
+  begin
+    Plot(MaximaSessao);
+    Plot2(MinimaSessao);
+
+    if NovoTopo then
+      Plot3(High)
+    else
+      NoPlot(3);
+
+    if NovoFundo then
+      Plot4(Low)
+    else
+      NoPlot(4);
+  end
+  else
+  begin
+    NoPlot(1);
+    NoPlot(2);
+    NoPlot(3);
+    NoPlot(4);
+  end;
+
+end
