@@ -216,3 +216,24 @@ Arquivo criado na branch `main`:
 ### Próximo gate
 
 Compilar no Profit One 5.0.4.43 e testar em WINFUT 60000T. Validar visualmente cada plot e cenários controlados de sweep superior, sweep inferior, reclaim, dupla violação e reset de novo dia.
+
+
+## 11. Teste isolado — bandas dinâmicas de 2%
+
+Em 2026-12-06, após correção explícita do usuário de 20% para **2%**, foi criado o arquivo independente:
+
+- `src/ntsl/tests/LSD_P1_023_BANDAS_DINAMICAS_2PCT.src`
+
+### Especificação
+
+- Banda superior: `MaximaSessao * 1.02`.
+- Banda inferior: `MinimaSessao * 0.98`.
+- A máxima e a mínima são acumuladas desde a ativação operacional às 09:00 BRT.
+- A banda superior acompanha novos topos da sessão; a inferior acompanha novos fundos.
+- Novo dia reseta os extremos e as bandas usando a regra `Date <> Date[1]`.
+- O teste exibe separadamente os extremos e as bandas.
+- O parâmetro `DesvioPercentual` inicia em 2.0 e permite teste controlado sem alterar o código.
+- O arquivo é isolado: não modifica nem substitui `LSD_CORE_ONE_V1_1_0_SWEEP.src`.
+- Não classifica sweep/reclaim, não envia ordens e não usa PRINT/ConsoleLog.
+
+**Estado:** arquivo e documentação adicionados ao repositório. Compilação e replay ainda aguardam validação do usuário no Profit One 5.0.4.43. A banda percentual é uma referência de extensão; não é, por si só, sinal de Liquidity Sweep ou reversão.
