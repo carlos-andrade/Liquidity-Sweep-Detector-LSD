@@ -209,6 +209,7 @@ begin
   // Plot 4: sweep inferior candidato
   // Plot 5: reclaim de sweep superior
   // Plot 6: reclaim de sweep inferior
+  // Plot 7: barra que viola máxima e mínima anteriores (sequência ambígua)
   // ==========================================================================
   if SessaoAtiva then
   begin
@@ -242,6 +243,11 @@ begin
       Plot6(Close)
     else
       NoPlot(6);
+
+    if BarraAmbigua then
+      Plot7(Close)
+    else
+      NoPlot(7);
   end
   else
   begin
@@ -251,6 +257,7 @@ begin
     NoPlot(4);
     NoPlot(5);
     NoPlot(6);
+    NoPlot(7);
   end;
 
 end
