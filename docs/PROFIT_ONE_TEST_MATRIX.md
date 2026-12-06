@@ -1,12 +1,12 @@
 # Matriz de Testes de Compatibilidade — Profit One
 
-**Versão:** 0.1.0  
+**Versão:** 0.2.0  
 **Data:** 2026-12-06  
 **Estado:** roteiro para execução manual na instalação do usuário
 
 ## 1. Objetivo
 
-Comprovar que o LSD-CORE-ONE pode ser compilado e executado no Profit One, sem funções exclusivas de produtos superiores.
+Comprovar que o LSD-CORE-ONE pode ser compilado e executado no Profit One, sem funções exclusivas de produtos superiores. O Manual NTSL 4.4 documenta Trades, FinancialVol(False, False) e VWAP(1) em versões compatíveis com Profit One; estes recursos precisam de teste real.
 
 ## 2. Ambiente a registrar
 
@@ -32,11 +32,13 @@ Antes dos testes, anotar:
 | P1-007 | Calcular sweep superior/inferior | Excursão correta em ticks |
 | P1-008 | Reclaim | Retorno classificado sem antecipação |
 | P1-009 | Acceptance | Permanência além do nível classificada separadamente |
-| P1-010 | VWAP(1), se disponível | Valor comparado com VWAP visual e reset diário |
-| P1-011 | Trades(), se disponível | Contagem comparada com ferramenta de negócios |
-| P1-012 | Ask/Bid/Size/Spread, se disponível | Valores válidos; frequência de atualização documentada |
+| P1-010 | VWAP(1) | Compila; valor comparado com VWAP visual e reset diário |
+| P1-011 | Trades() | Compila; contagem comparada com ferramenta de negócios |
+| P1-012 | Ask/Bid/Size/Spread | Compila; valores e frequência de atualização registrados |
 | P1-013 | Replay | Estados não usam informação futura |
 | P1-014 | Ausência de função opcional | Núcleo continua compilando e executando |
+| P1-015 | FinancialVol(False, False) | Compila; valor comparado com Volume Financeiro nativo |
+| P1-016 | VWAP na abertura operacional | Confirmar que o período diário coincide com a sessão usada pelo LSD |
 
 ## 4. Testes negativos
 
@@ -48,6 +50,7 @@ Antes dos testes, anotar:
 - Múltiplas violações do mesmo nível.
 - Mudança de contrato/vencimento.
 - Dados ausentes ou congelados.
+- Função documentada não reconhecida pelo compilador do build instalado.
 
 ## 5. Evidência exigida
 
@@ -61,6 +64,6 @@ Para cada teste:
 
 ## 6. Regra de aprovação
 
-P1-001 a P1-009 e P1-013/P1-014 são obrigatórios para aprovar o núcleo. VWAP, Trades e L1 são capacidades condicionais e não bloqueiam o núcleo se ausentes, desde que a ausência esteja registrada.
+P1-001 a P1-009, P1-013 e P1-014 são obrigatórios para aprovar o núcleo estrutural. P1-010, P1-011 e P1-015 devem ser testados por estarem documentados como disponíveis no Profit One; se falharem no build/licença efetivos, registrar a falha e ativar a degradação documentada. P1-012 é extensão L1 e não bloqueia o núcleo. P1-016 define se VWAP diária pode ser usada como contexto sem violar a regra de sessão.
 
 Nenhum teste foi executado nesta documentação; este arquivo é o roteiro de verificação.
