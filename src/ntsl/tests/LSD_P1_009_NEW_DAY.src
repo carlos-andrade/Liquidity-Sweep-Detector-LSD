@@ -1,0 +1,19 @@
+// LIQUIDITY SWEEP DETECTOR — LSD
+// Smoke test: identificação de novo dia pela mudança da data do candle.
+// Regra fornecida pelo usuário: Date <> Date[1].
+// Alvo: Profit One 5.0.4.43
+// Não envia ordens. Não utiliza PRINT/ConsoleLog.
+
+var
+  NovoDia : Boolean;
+
+begin
+  NovoDia := false;
+  if Date <> Date[1] then
+    NovoDia := true;
+
+  if NovoDia then
+    Plot(1)
+  else
+    Plot(0);
+end
