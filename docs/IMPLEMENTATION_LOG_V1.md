@@ -4,7 +4,7 @@
 **Alvo:** Profit One 5.0.4.43 (licença Cliente)  
 **Branch:** main  
 **Marco:** M0 — Smoke tests de compatibilidade NTSL  
-**Estado:** sete smoke tests compilados pelo usuário; validação comparativa e de sessão ainda pendente
+**Estado:** oito smoke tests compilados pelo usuário; validação comparativa das séries e teste de fronteira de sessão ainda pendentes
 
 ## 1. Objetivo do marco
 
@@ -94,6 +94,14 @@ Os protótipos foram escritos a partir do Manual NTSL 4.4 fornecido no projeto:
 - **Evidência:** captura enviada pelo usuário em 2026-12-06; versão 5.0.4.43 visível na interface.
 - **Conclusão:** `QuantityVol(False, False)` compila e produz saída visual no Profit One. A equivalência numérica e o efeito dos parâmetros ainda precisam ser medidos.
 
+### P1-008 — Session Gate com TimeExchange()
+
+- **Compilação:** PASS — usuário confirmou a compilação de `LSD_P1_008_SESSION_GATE.src` no Profit One 5.0.4.43.
+- **Execução/plot:** PASS parcial — a captura mostra o valor 1,00 constante no painel, indicando que o gate está ativo nas barras visíveis.
+- **Validação temporal:** PENDENTE — a imagem não apresenta candles anteriores às 09:00 da sessão atual; portanto, não demonstra a transição 0 → 1 nem comprova a exclusão da pré-abertura.
+- **Evidência:** captura enviada pelo usuário em 2026-12-06; versão 5.0.4.43 visível na interface.
+- **Conclusão:** a expressão baseada em `TimeExchange()` compila e gera saída. A regra temporal só será aprovada após observar barras antes e depois das 09:00, preferencialmente incluindo o candle que atravessa o limite em gráfico 60000T.
+
 ## 5. Correção semântica após leitura integral dos tópicos pertinentes do Manual NTSL 4.4
 
 A seção 4.2 define `Quantity` como contratos negociados por candle e `Volume` como volume financeiro. As seções 20.53 e 20.102 definem respectivamente `FinancialVol` (volume financeiro) e `QuantityVol` (volume quantidade). Portanto, P1-002 e P1-004 validam duas APIs da dimensão financeira, não duas dimensões independentes. Foi criada a auditoria `docs/NTSL_SEMANTIC_AUDIT_4.4.md` e adicionados testes P1-006/007/008 para Quantity, QuantityVol e gate de sessão.
@@ -102,7 +110,7 @@ O Manual define `Date()` como data do candle (seção 16.15, p. 119), `Time()` c
 
 ## 6. Próximo marco
 
-Executar P1-008. Em paralelo, comparar Quantity e QuantityVol com os indicadores nativos antes de escolher a fonte quantitativa do núcleo. Só depois de confirmar quantidade, tempo e política da barra de fronteira será implementada a VWAP própria e a máquina de estados. Depois:
+Comparar Quantity e QuantityVol com os indicadores nativos antes de escolher a fonte quantitativa. Validar o gate com histórico que inclua pré-abertura e sessão regular; depois definir política da barra de fronteira. Só então implementar VWAP própria e máquina de estados. Depois:
 1. validar reset diário com Date()/Time() do candle;
 2. implementar a máquina de estados do sweep/reclaim/acceptance;
 3. integrar somente métricas cuja semântica e disponibilidade estejam comprovadas.
