@@ -75,12 +75,13 @@ Esses estados são rótulos de pesquisa, não recomendações automáticas de co
 - `docs/SPECIFICATION_V1.md`: requisitos e especificação funcional V1.
 - `docs/RESEARCH_NOTES.md`: conceitos, hipóteses, achados e referências de pesquisa.
 - `docs/DATA_REQUIREMENTS.md`: campos, hierarquia e qualidade dos dados necessários.
+- `docs/NTSL_COMPATIBILITY_AUDIT.md`: auditoria documental das funções NTSL 4.4 para Profit Pro.
 - `docs/VALIDATION_PLAN.md`: desenho de testes e critérios de validação.
 - `docs/GLOSSARY.md`: vocabulário e definições operacionais.
 
 ## Estado atual
 
-Aprovada a abordagem combinada: detectar a varredura, avaliar absorção e exigir confirmação pós-sweep. A primeira rodada de pesquisa documentou evidências acadêmicas sobre cascatas de stops, impacto de OFI, capacidades descritas pela Nelogica, especificações do WIN na B3 e o papel correto do VIX. A implementação ainda não foi iniciada. A disponibilidade de dados de agressão, book e funções NTSL permanece pendente de prova técnica.
+Aprovada a abordagem combinada: detectar a varredura, avaliar absorção e exigir confirmação pós-sweep. A primeira rodada de pesquisa documentou evidências acadêmicas sobre cascatas de stops, impacto de OFI, capacidades descritas pela Nelogica, especificações do WIN na B3 e o papel correto do VIX. A implementação ainda não foi iniciada. A disponibilidade documental de funções de agressão, VWAP e topo do livro foi identificada no manual NTSL 4.4; compilação, licença efetiva, atualização em tempo real e histórico permanecem pendentes de prova técnica.
 
 ## Próximas etapas
 
