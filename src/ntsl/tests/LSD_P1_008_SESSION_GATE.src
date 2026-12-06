@@ -1,0 +1,21 @@
+// LIQUIDITY SWEEP DETECTOR — LSD
+// Smoke test: gate de sessão baseado na hora de abertura do candle.
+// Referência: Manual NTSL 4.4, seção 16.55, página impressa 166.
+// Time() retorna a hora de abertura do candle no formato HHMM.
+// Regra WINFUT V1: ativo a partir de 09:00 BRT.
+// ATENÇÃO: em gráficos atemporais, uma barra pode atravessar 09:00.
+// Este teste não divide barras; identifica apenas a hora de abertura.
+// Alvo: Profit One 5.0.4.43
+// Não envia ordens. Não utiliza PRINT/ConsoleLog.
+
+var
+  SessionActive : Integer;
+
+begin
+  if (Time >= 900) then
+    SessionActive := 1
+  else
+    SessionActive := 0;
+
+  Plot(SessionActive);
+end
