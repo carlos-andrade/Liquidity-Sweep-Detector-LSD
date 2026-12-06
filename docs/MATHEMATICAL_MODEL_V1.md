@@ -12,9 +12,9 @@ Este documento define relações iniciais e não fixa limiares numéricos. Os pa
 - τ: tick size do contrato.
 - R: preço da referência intraday.
 - Ht, Lt, Ct: máxima, mínima e fechamento da barra.
-- Vt: volume negociado.
+- Qt: quantidade de contratos negociados, via Quantity ou QuantityVol(False, False), após validação.
 - Nt: número de negócios, via Trades(), se validado.
-- Ft: volume financeiro, via FinancialVol(False, False), se validado.
+- Ft: volume financeiro, via Volume ou FinancialVol(False, False), após validação.
 - Wt: VWAP diária, via VWAP(1), se validada.
 - t0: 09:00 BRT, abertura da negociação normal WINFUT segundo a B3.
 
@@ -48,17 +48,19 @@ Acceptance é permanência além do nível por K fechamentos consecutivos ou reg
 
 ## 7. Volume relativo intrassessão
 
-RVOL(t) = Vt / BaselineVolume_same_time_today
+RVOL_Q(t) = Qt / BaselineQuantity_same_time_today
+
+RVOL_F(t) = Ft / BaselineFinancialVolume_same_time_today
 
 O baseline usa apenas observações anteriores do dia corrente a partir das 09:00, em horário comparável. Se não houver amostra suficiente, retornar BASELINE_NOT_READY; nunca preencher com dados do dia anterior.
 
 ## 8. Volume financeiro
 
-Ft é o valor fornecido por FinancialVol(False, False), sujeito à validação contra o indicador nativo e à semântica de exclusão/inclusão de leilões e trades diretos. O parâmetro SoAgressores depende do opcional Plugin Tape Reading. Volume financeiro mede atividade econômica negociada; não identifica sozinho o lado agressor nem prova absorção.
+Ft é o volume financeiro fornecido por Volume ou FinancialVol(False, False), sujeito à validação de equivalência e à semântica de inclusão/exclusão de volume projetado, leilões e trades diretos. Qt é quantidade de contratos, não volume financeiro. O parâmetro SoAgressores depende do opcional Plugin Tape Reading. Volume financeiro mede atividade econômica negociada; não identifica sozinho o lado agressor nem prova absorção.
 
 ## 9. Resposta do preço ao volume
 
-PE(t) = (abs(Ct - C(t-1)) / τ) / max(Vt, ε)
+PE_Q(t) = (abs(Ct - C(t-1)) / τ) / max(Qt, ε)
 
 Baixa eficiência de deslocamento com volume alto pode ser evidência candidata para investigação. Sem dados de agressor e sequência do livro, não chamar isso de absorção comprovada.
 
