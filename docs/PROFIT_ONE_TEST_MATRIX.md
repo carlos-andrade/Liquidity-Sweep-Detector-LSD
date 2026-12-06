@@ -42,12 +42,11 @@ Antes dos testes, anotar:
 | P1-016 | VWAP na abertura operacional | **PENDENTE — verificar se VWAP(1) inclui somente dados desde 09:00 BRT** |
 | P1-017 | Série Quantity | **PASS parcial — compilou e gerou plot no Profit One 5.0.4.43; comparação numérica com a série nativa pendente** |
 | P1-018 | QuantityVol(False, False) | **PASS parcial — compilou e gerou plot no Profit One 5.0.4.43; comparação com Volume Quantidade nativo pendente** |
-| P1-019 | Session Gate por Time() | Usa TimeExchange() no timezone da bolsa; avaliar barra atemporal de fronteira |
+| P1-019 | Session Gate por TimeExchange() | Compila e plota 1,00 nas barras visíveis; validar 0→1 em histórico que inclua período anterior às 09:00 |
 
 ## 4. Testes negativos
 
-- Barra atemporal iniciada antes das 09:00 e encerrada depois das 09:00; não atribuir todo o conteúdo à sessão regular.
-
+- Verificar no Profit One se o gráfico 60000T reinicia a formação das barras na transição de sessão às 09:00; não presumir barra atravessando a fronteira sem evidência.
 - Sem negócios na barra.
 - Dados de pré-abertura entre 08:55 e 09:00.
 - Gap de preço na abertura.
