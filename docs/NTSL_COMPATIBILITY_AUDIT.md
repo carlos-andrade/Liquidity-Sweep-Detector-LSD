@@ -1,110 +1,101 @@
 # Auditoria de Compatibilidade NTSL — LSD
 
-**Fonte:** ManualNTSL_VERSÃO 4.4 — 03-08-2026  
-**Data da auditoria documental:** 2026-12-06  
-**Plataforma-alvo considerada:** Profit Pro  
-**Estado:** compatibilidade documental parcial; compilação e execução ainda não testadas
+**Fonte principal:** ManualNTSL_VERSÃO 4.4 — 03-08-2026  
+**Data da revisão:** 2026-12-06  
+**Plataforma mínima exigida:** Profit One  
+**Plataformas adicionais:** Profit Pro e Profit Ultra  
+**Estado:** matriz documental; testes de compilação/execução pendentes
 
-## 1. Resultado executivo
+## 1. Decisão obrigatória
 
-O manual NTSL 4.4 documenta funções úteis para a arquitetura LSD e indica que algumas funções de agressão estão disponíveis no Profit Pro ou Ultra, sem exigir necessariamente o módulo Scalper. Também documenta funções de melhor bid/ask, tamanho no topo do livro, spread e VWAP.
+O LSD deve compilar e executar seu núcleo no Profit One. A auditoria anterior, orientada ao Profit Pro, não atende ao requisito do projeto e fica substituída por esta matriz.
 
-Isso permite planejar um primeiro protótipo com preço, agressão, VWAP e fotografia do topo do livro. **Não comprova acesso histórico completo a eventos de livro, profundidade L2, cancelamentos ou OFI acadêmico integral.**
+Nenhuma função identificada como exclusiva de Pro, Ultra, Scalper ou Automação Premium poderá ser dependência do núcleo One.
 
-## 2. Matriz de funções identificadas
+## 2. Matriz preliminar por função
 
-| Função | Uso potencial no LSD | Disponibilidade no manual 4.4 | Observação |
+| Função/dado | Disponibilidade descrita no manual 4.4 | Papel no LSD | Regra |
 |---|---|---|---|
-| `AccAgressSaldo(Tipo)` | Saldo acumulado de agressão | Pro, Ultra ou módulo Scalper | Tipo 0 financeiro, 1 quantidade, 2 negócios |
-| `AgressionVolBalance()` | Saldo/acúmulo de agressão | Pro, Ultra ou módulo Scalper | Confirmar semântica e reset no teste |
-| `AgressionVolBuy()` | Volume agressor comprador | Pro, Ultra ou módulo Scalper | Unidade/periodicidade devem ser verificadas |
-| `AgressionVolSell()` | Volume agressor vendedor | Pro, Ultra ou módulo Scalper | Unidade/periodicidade devem ser verificadas |
-| `VWAP(1)` | VWAP diária | Todas, exceto Vector Basic e BA One | Diário; confirmar sessão e reinício |
-| `VWAPDate(Data, Time)` | VWAP desde data/hora | Todas, exceto Vector Basic e BA One | Manual exige Data constante |
-| `Trades()` | Número de negócios | Todas | Métrica de atividade |
-| `AskPrice()` | Melhor preço de venda | Todas | Topo do livro |
-| `AskSize()` | Quantidade na melhor oferta de venda | Todas | Topo do livro |
-| `BidPrice()` | Melhor preço de compra | Todas | Topo do livro |
-| `BidSize()` | Quantidade na melhor oferta de compra | Todas | Topo do livro |
-| `BookSpread()` | Diferença entre melhor venda e compra | Todas | Spread do topo |
-| `BuyOfferCount(Ativo, Níveis)` | Contagem de ofertas de compra | Todas | Não confundir contagem de ofertas com quantidade total |
-| `VolumeAtPrice(...)` | Volume negociado em preço específico | Profit Ultra e Automações Premium ou superior | Manual alerta que histórico de Volume Profile é limitado; não assumir adequado a backtest longo |
+| OHLC / séries de preço | Funções básicas do editor | Núcleo | Obrigatório; validar sintaxe no One |
+| Volume | Funções básicas do editor | Núcleo | Obrigatório |
+| Trades() | Todas, conforme auditoria do manual | Núcleo opcional útil | Compilar e validar |
+| AskPrice() / BidPrice() | Todas, conforme manual | L1 | Opcional até teste no One |
+| AskSize() / BidSize() | Todas, conforme manual | L1 | Opcional até teste no One |
+| BookSpread() | Todas, conforme manual | L1 | Opcional até teste no One |
+| BuyOfferCount() | Todas, conforme manual | L1 complementar | Não equivale à profundidade agregada |
+| VWAP(1) | Produtos Profit, exceto Vector Basic e BA One | Contexto | Esperada no Profit One; validar no build instalado e regra de sessão |
+| VWAPDate() | Produtos Profit, exceto Vector Basic e BA One | Contexto customizado | Validar assinatura e limitações de parâmetro |
+| AgressionVolBuy() | Pro, Ultra ou módulo Scalper | Extensão Delta | Não usar no núcleo One |
+| AgressionVolSell() | Pro, Ultra ou módulo Scalper | Extensão Delta | Não usar no núcleo One |
+| AgressionVolBalance() | Pro, Ultra ou módulo Scalper | Extensão Delta | Não usar no núcleo One |
+| AccAgressSaldo() | Pro, Ultra ou módulo Scalper | Extensão Delta | Não usar no núcleo One |
+| VolumeAtPrice() | Profit Ultra e Automação Premium ou superior | Extensão avançada | Fora do núcleo V1-One |
 
-## 3. Consequências para o desenho
+A disponibilidade acima reproduz a matriz documental levantada no ManualNTSL 4.4. O produto, build, licença e feed instalados precisam ser testados. Não se presume que a simples presença no manual garanta disponibilidade em todas as telas ou contextos de execução.
 
-### 3.1 Trade Delta
+## 3. Perfis de compilação
 
-O manual apresenta funções de agressão compradora, vendedora e saldo. Em princípio, isso permite estudar um delta por período. Antes de calcular um delta próprio, devemos testar se as funções individuais e o saldo acumulado têm exatamente a mesma convenção, unidade, janela e reset.
+### LSD-CORE-ONE
 
-Não somar `AgressionVolBalance()` a `AccAgressSaldo()` como se fossem variáveis independentes.
+Deve usar somente funções confirmadas no Profit One. Escopo funcional:
+- detectar rompimento de referência;
+- medir excursão em ticks;
+- medir retorno/reclaim e aceitação por preço;
+- medir volume negociado;
+- confirmar/infirmar estrutura;
+- plotar estados e níveis;
+- operar sem Delta, OFI ou L2.
 
-### 3.2 VWAP
+### LSD-L1-ONE (opcional, após teste)
 
-A função `VWAP(1)` é candidata para contexto diário. O manual também descreve `VWAPDate(Data, Time)`, mas a data deve ser constante. A regra exata de sessão, horário e reinício precisa ser testada na plataforma. A especificação do LSD não deve assumir que a VWAP diária do indicador coincide necessariamente com a sessão operacional pretendida sem conferência.
+Pode usar melhor bid/ask, tamanho e spread se a compilação e atualização forem estáveis no Profit One. Um snapshot não permite calcular OFI de eventos.
 
-### 3.3 Livro de ofertas
+### LSD-DELTA-PRO (opcional)
 
-As funções Ask/Bid Price, Ask/Bid Size e BookSpread permitem observar o melhor nível de cada lado. Isso caracteriza acesso a dados L1 no contexto documentado.
+Pode incorporar agressão e delta se a licença Pro disponibilizar as funções e os testes confirmarem unidade, reset, granularidade e consistência. Não deve ser exigido para One.
 
-O manual também descreve BuyOfferCount com número de níveis, mas contagem de ofertas não equivale a profundidade agregada por preço nem a histórico de eventos.
+### LSD-ULTRA-EXT (opcional)
 
-Não declarar OFI completo com base apenas em snapshots L1 esparsos. Para OFI, precisamos de amostras sequenciais confiáveis e uma fórmula compatível com os eventos efetivamente observados.
+Pode incorporar VolumeAtPrice ou recursos adicionais quando presentes. Não deve alterar o resultado do núcleo quando desativado.
 
-### 3.4 Volume por preço
+## 4. Testes obrigatórios no Profit One
 
-A função VolumeAtPrice é documentada como exclusiva de Profit Ultra e Automações Premium ou superior, e o manual alerta que o histórico do Volume Profile não é extenso. Portanto, não será dependência da primeira versão destinada ao Profit Pro.
+1. Confirmar que o Editor de Estratégias está disponível no produto/licença do usuário.
+2. Criar e compilar um indicador mínimo com apenas OHLC, volume e funções básicas.
+3. Testar VWAP(1), verificar valor, sessão e reset na abertura diária.
+4. Testar Trades() e comparar com contador de negócios da plataforma.
+5. Testar AskPrice, BidPrice, AskSize, BidSize e BookSpread, sem presumir atualização tick a tick.
+6. Verificar comportamento em gráfico, replay e histórico.
+7. Testar abertura de sessão, leilões, gaps, ausência de negócios e troca de contrato.
+8. Registrar versão/build, licença, feed e mensagens do compilador.
+9. Garantir que o núcleo compile quando todos os módulos Delta/L1/Ultra estiverem ausentes.
+10. Garantir que módulos opcionais não sejam chamados por código-base incompatível.
 
-## 4. Arquitetura viável por níveis
+## 5. Testes adicionais no Profit Pro
 
-### LSD-PRO / protótipo base
+1. Verificar AgressionVolBuy e AgressionVolSell.
+2. Comparar diferença entre agressão compradora e vendedora com função de saldo.
+3. Testar AgressionVolBalance e AccAgressSaldo, sem assumir equivalência.
+4. Verificar unidade (quantidade, financeiro ou negócios), reset, atualização e comportamento em replay.
+5. Confirmar que não há dependência de módulo Scalper quando o recurso estiver licenciado no Pro.
 
-- OHLC/preço e volume de candles;
-- Trades;
-- agressão compradora, vendedora e saldo, se habilitados na licença;
-- VWAP diária;
-- melhor bid/ask, quantidades e spread em tempo real, conforme disponibilidade.
+## 6. Limites técnicos
 
-### LSD-BOOK / extensão de microestrutura
+- L1 não é L2.
+- BidSize/AskSize são snapshots de tamanho no topo, não histórico de eventos.
+- Trade Delta/Cumulative Delta não é OFI.
+- OFI exige sequência de mudanças das melhores ofertas e fórmula explícita.
+- Volume total não identifica lado agressor.
+- VolumeAtPrice não é requisito do Profit One.
+- Disponibilidade de função não garante granularidade histórica.
+- NTSL pode não expor todos os eventos necessários a OFI completo; nesse caso, o módulo será excluído ou marcado como indisponível.
 
-- coleta sequencial de snapshots L1;
-- medição de alterações de bid/ask e quantidades;
-- cálculo de OFI L1 aproximado, com limitações documentadas;
-- validação da frequência e qualidade de atualização.
+## 7. Fontes
 
-### LSD-L2 / pesquisa avançada
+- ManualNTSL_VERSÃO 4.4 — 03-08-2026, fornecido na documentação do projeto.
+- Nelogica, Documentação NTSL: https://ajuda.nelogica.com.br/hc/pt-br/articles/360046443212-Documentação-NTSL-Compilado-de-funções-e-instruções-de-usabilidade
+- Nelogica, Editor de Estratégias: https://ajuda.nelogica.com.br/hc/pt-br/articles/9165042993691-Editor-de-Estratégias-Crie-estratégias-próprias-através-do-Profit
 
-- profundidade em múltiplos níveis;
-- eventos de adição, execução e cancelamento;
-- reconstrução de livro, se a fonte permitir;
-- OFI por níveis e métricas de reposição/retirada de liquidez.
+## 8. Conclusão
 
-Não há comprovação documental nesta auditoria de que NTSL exponha todos os dados necessários à camada L2 ou aos eventos completos do livro.
-
-## 5. Testes obrigatórios na instalação do Profit Pro
-
-1. Compilar script mínimo para cada função listada.
-2. Conferir se as funções de agressão estão habilitadas na licença/versão.
-3. Comparar saldo de agressão com compra menos venda, na mesma unidade e janela.
-4. Verificar reset intraday e comportamento na abertura da sessão.
-5. Verificar se valores de agressão atualizam tick a tick ou apenas por candle.
-6. Verificar se Ask/Bid Price, Size e BookSpread atualizam em tempo real no gráfico e em automação.
-7. Testar comportamento em replay e histórico.
-8. Registrar diferenças entre gráfico temporal, range e outros tipos de gráfico.
-9. Confirmar que não há dependência de módulo Scalper para as funções necessárias no Pro.
-
-## 6. Restrições conhecidas
-
-- A documentação lista disponibilidade por produto, mas a licença efetiva do usuário precisa ser confirmada na instalação.
-- A documentação de funções não garante qualidade, granularidade ou histórico do feed contratado.
-- L1 não equivale a L2.
-- Cumulative Delta/Trade Delta não equivale a OFI.
-- VolumeAtPrice não será requisito da V1-Pro por ser restrito ao Ultra e ter limitação de histórico descrita no manual.
-- Nenhuma função foi compilada ou executada nesta etapa.
-
-## 7. Decisão
-
-**Decisão:** seguir com protótipo documental direcionado ao Profit Pro, priorizando funções documentadas como Pro/Ultra ou todas as versões. Manter OFI L1 como hipótese experimental até testar atualização temporal dos campos do livro. Manter L2 fora do escopo obrigatório da V1 até comprovar fonte e acesso.
-
-## 8. Fonte primária
-
-ManualNTSL_VERSÃO 4.4 — 03-08-2026.pdf, documentação do Módulo Estratégias, especialmente seções de funções de indicadores, agressão, VWAP, volume e funções de livro. Documento localizado na biblioteca de arquivos do projeto do usuário.
+O Profit One é a plataforma de referência para o núcleo LSD-CORE-ONE. O desenho funcional deve permanecer útil mesmo com dados OHLCV e sem agressão. As extensões L1, Delta e Ultra serão habilitadas somente após comprovação por produto e teste prático.
