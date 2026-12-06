@@ -1,0 +1,10 @@
+// LIQUIDITY SWEEP DETECTOR — LSD
+// Smoke test P1-015: volume financeiro por barra.
+// Referência: Manual NTSL 4.4, seção 20.53.
+// False, False: sem volume projetado e sem filtro por agressores.
+// Alvo: Profit One 5.0.4.43
+// Não envia ordens. Não utiliza PRINT/ConsoleLog.
+
+begin
+  Plot(FinancialVol(False, False));
+end
