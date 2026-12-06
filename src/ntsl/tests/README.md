@@ -1,7 +1,7 @@
 # Testes mínimos NTSL — Profit One 5.0.4.43
 
 **Projeto:** Liquidity Sweep Detector (LSD)  
-**Status:** cinco smoke tests compilados; auditoria semântica corrigida; testes de Quantity/QuantityVol e sessão pendentes  
+**Status:** seis smoke tests compilados; auditoria semântica corrigida; Quantity compilou; QuantityVol e sessão pendentes  
 **Ambiente-alvo:** Profit One 5.0.4.43 — licença Cliente
 
 ## Objetivo
@@ -64,6 +64,6 @@ Não juntar os cinco testes em um único script. O isolamento permite identifica
 | Trades | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Série plotada em gráfico 60000T; comparar com Negócios nativo e conferir barras incompletas |
 | FinancialVol | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Série plotada; comparar numericamente com Volume Financeiro nativo e confirmar unidade |
 | VWAP diária | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Linha plotada; comparar com VWAP nativa e verificar âncora às 09:00 BRT |
-| Quantity | PENDENTE | PENDENTE | — | — |
+| Quantity | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Compilou e gerou série plotada; comparar numericamente com a referência nativa de quantidade |
 | QuantityVol | PENDENTE | PENDENTE | — | — |
 | Session Gate | PENDENTE | PENDENTE | — | Em gráfico 60000T, observar barra que atravessa 09:00 |
