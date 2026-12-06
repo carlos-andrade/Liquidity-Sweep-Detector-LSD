@@ -1,6 +1,6 @@
 # Matriz de Testes de Compatibilidade — Profit One
 
-**Versão:** 0.2.0  
+**Versão:** 0.3.0  
 **Data:** 2026-12-06  
 **Estado:** roteiro para execução manual na instalação do usuário
 
@@ -27,22 +27,23 @@ Antes dos testes, anotar:
 | P1-002 | Compilar indicador mínimo com OHLC | Compilação sem erro |
 | P1-003 | Ler volume da barra | Valor consistente com gráfico |
 | P1-004 | Validar tick size WIN | Preços e excursões múltiplos do tick |
-| P1-005 | Criar máxima/mínima intraday | Níveis iniciam após abertura do dia |
-| P1-006 | Reiniciar sessão | Estado e acumuladores do dia anterior são zerados |
+| P1-005 | Criar máxima/mínima intraday | Níveis iniciam às 09:00 BRT |
+| P1-006 | Reiniciar sessão | Estado e acumuladores do dia anterior são zerados às 09:00 |
 | P1-007 | Calcular sweep superior/inferior | Excursão correta em ticks |
 | P1-008 | Reclaim | Retorno classificado sem antecipação |
 | P1-009 | Acceptance | Permanência além do nível classificada separadamente |
-| P1-010 | VWAP(1) | Compila; valor comparado com VWAP visual e reset diário |
+| P1-010 | VWAP(1) | Compila; valor comparado com VWAP visual e reset da sessão |
 | P1-011 | Trades() | Compila; contagem comparada com ferramenta de negócios |
 | P1-012 | Ask/Bid/Size/Spread | Compila; valores e frequência de atualização registrados |
 | P1-013 | Replay | Estados não usam informação futura |
 | P1-014 | Ausência de função opcional | Núcleo continua compilando e executando |
 | P1-015 | FinancialVol(False, False) | Compila; valor comparado com Volume Financeiro nativo |
-| P1-016 | VWAP na abertura operacional | Confirmar que o período diário coincide com a sessão usada pelo LSD |
+| P1-016 | VWAP na abertura operacional | Confirmar que VWAP(1) inclui apenas dados a partir de 09:00 ou marcar incompatibilidade |
 
 ## 4. Testes negativos
 
 - Sem negócios na barra.
+- Dados de pré-abertura entre 08:55 e 09:00.
 - Gap de preço na abertura.
 - Leilão e transição de sessão.
 - Barra que ultrapassa o nível e fecha de volta.
