@@ -4,7 +4,7 @@
 **Alvo:** Profit One 5.0.4.43 (licença Cliente)  
 **Branch:** main  
 **Marco:** M0 — Smoke tests de compatibilidade NTSL  
-**Estado:** oito smoke tests compilados pelo usuário; validação comparativa das séries e teste de fronteira de sessão ainda pendentes
+**Estado:** oito smoke tests compilados pelo usuário; P1-009 NEW_DAY criado e aguardando compilação; validação comparativa das séries e teste de fronteira de sessão ainda pendentes
 
 ## 1. Objetivo do marco
 
@@ -20,6 +20,7 @@ Validar de forma isolada as séries e funções que poderão compor o núcleo LS
 - `src/ntsl/tests/LSD_P1_006_QUANTITY.src`
 - `src/ntsl/tests/LSD_P1_007_QUANTITYVOL.src`
 - `src/ntsl/tests/LSD_P1_008_SESSION_GATE.src`
+- `src/ntsl/tests/LSD_P1_009_NEW_DAY.src`
 
 Os scripts são indicadores passivos, sem envio de ordens, sem PRINT e sem ConsoleLog.
 
@@ -112,7 +113,19 @@ O Manual define `Date()` como data do candle (seção 16.15, p. 119), `Time()` c
 
 O usuário corrigiu a hipótese de barra 60000T das 08:58 às 09:03: não tratar esse cenário como fato. Para o WINFUT, a sessão regular B3 começa às 09:00 BRT. O teste P1-008 compilou e plotou 1,00 nas barras visíveis; falta apenas observar a transição em histórico que inclua horário anterior à abertura. Não criar descarte de barra de fronteira sem evidência concreta do comportamento do Profit.
 
-## 7. Próximo marco
+## 7. Regra de novo dia definida pelo usuário
+
+A detecção de mudança de data deve seguir exatamente a lógica fornecida pelo usuário:
+
+```pascal
+NovoDia := false;
+if Date <> Date[1] then
+  NovoDia := true;
+```
+
+Esse evento reinicializa os estados e acumuladores diários na primeira barra com nova data. É distinto do gate de sessão: a acumulação de dados de mercado só é habilitada a partir de `TimeExchange() >= 900` (09:00 BRT). Foi criado o smoke test `src/ntsl/tests/LSD_P1_009_NEW_DAY.src`; compilação no Profit One ainda não confirmada.
+
+## 8. Próximo marco
 
 Comparar Quantity e QuantityVol com os indicadores nativos antes de escolher a fonte quantitativa. Validar o gate com histórico que inclua pré-abertura e sessão regular; depois definir política da barra de fronteira. Só então implementar VWAP própria e máquina de estados. Depois:
 1. validar reset diário com Date()/Time() do candle;
