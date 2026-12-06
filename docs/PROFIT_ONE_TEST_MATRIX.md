@@ -46,6 +46,7 @@ Antes dos testes, anotar:
 | P1-020 | Novo dia por `Date <> Date[1]` | `NovoDia` verdadeiro apenas na primeira barra cuja data difere da barra anterior; reinicializar estados/acumuladores |
 | P1-021 | LSD-CORE-ONE V1.0.0-ALPHA | **PASS compilação; PASS parcial visual** — compilou no Profit One 5.0.4.43 e exibiu níveis de máxima/mínima no WINFUT 60000T; replay de reset diário, gate pré-09:00 e marcadores de novo extremo ainda pendentes |
 | P1-022 | LSD-CORE-ONE V1.1.0-ALPHA | Compila no Profit One; detecta sweep superior/inferior em excursão configurada; marca reclaim por fechamento; plota barra ambígua quando ambos os lados são violados; sem repetição indevida em atualização intrabar |
+| P1-023 | Bandas dinâmicas de 2% — teste isolado | Compilar no Profit One 5.0.4.43; validar banda superior = máxima da sessão × 1,02 e banda inferior = mínima da sessão × 0,98; confirmar atualização apenas quando novos extremos surgem; confirmar reset por mudança de Date e início operacional às 09:00 |
 
 ## 4. Testes negativos
 
@@ -78,5 +79,7 @@ P1-001 a P1-009, P1-013 e P1-014 são obrigatórios para aprovar o núcleo estru
 P1-021 recebeu PASS de compilação e PASS parcial de execução visual em 2026-12-06. A captura confirma linhas de níveis intradiários no gráfico WINFUT 60000T; não certifica, isoladamente, reset entre datas, ausência de plot antes das 09:00 ou comportamento dos marcadores Plot3/Plot4.
 
 P1-022 criado; aguarda compilação e replay no Profit One 5.0.4.43.
+
+P1-023 criado em 2026-12-06; o arquivo de teste isolado foi adicionado à árvore do projeto. Compilação e replay no Profit One 5.0.4.43 ainda não realizados pelo usuário. Não considerar as bandas validadas até comparar os valores plotados com as fórmulas e observar a atualização dos extremos.
 
 Estado atualizado em 2026-12-06: P1-002 (OHLC) recebeu PASS de compilação; P1-003 (Volume) recebeu PASS de compilação e PASS parcial de execução visual. A comparação numérica da série Volume com o dado nativo permanece pendente. Trades() recebeu PASS de compilação e PASS parcial de execução visual; a comparação com Negócios nativo permanece pendente. FinancialVol(False, False) recebeu PASS de compilação e PASS parcial de execução visual; a comparação com Volume Financeiro nativo e a confirmação de unidade permanecem pendentes. VWAP(1) recebeu PASS de compilação e PASS parcial de execução visual; comparação com a VWAP nativa e validação da âncora às 09:00 BRT permanecem pendentes.
