@@ -1,0 +1,59 @@
+# Auditoria Semântica de Dados — Manual NTSL 4.4
+
+**Projeto:** Liquidity Sweep Detector (LSD)  
+**Alvo:** Profit One 5.0.4.43  
+**Data:** 2026-12-06  
+**Estado:** correção documental; testes Quantity/QuantityVol pendentes
+
+## 1. Correção crítica
+
+A leitura literal do Manual NTSL 4.4 exige separar os campos abaixo. O termo genérico "volume" não pode ser usado como sinônimo de contratos.
+
+| Símbolo NTSL | Definição no manual | Semântica LSD |
+|---|---|---|
+| `Volume` | Volume financeiro de cada candle (seção 4.2, p. 5) | Série de volume financeiro fornecida pela plataforma |
+| `Quantity` | Contratos negociados de cada candle (seção 4.2, p. 5) | Quantidade de contratos da barra |
+| `FinancialVol(False, False)` | Indicador Volume Financeiro (seção 20.53, p. 306) | Volume financeiro com opções de volume projetado e leilão/trades diretos |
+| `QuantityVol(False, False)` | Indicador Volume Quantidade (seção 20.102, p. 372) | Quantidade negociada com opções equivalentes |
+| `Trades()` | Número de negócios (seção 20.147) | Contagem de negócios por barra |
+
+## 2. Consequência para o projeto
+
+1. `Volume` e `FinancialVol` não são métricas independentes de natureza diferente: ambas representam volume financeiro, embora a função FinancialVol permita controlar opções explicitamente.
+2. `Quantity` e `QuantityVol` representam quantidade negociada; QuantityVol também expõe as opções de cálculo.
+3. `Trades()` mede número de negócios, não contratos.
+4. Nenhuma dessas grandezas, isoladamente, identifica o lado agressor.
+5. O núcleo não deve usar o nome genérico "volume" em variáveis internas. Usar nomes semânticos: `FinancialVolume`, `ContractQuantity` e `TradeCount`.
+
+## 3. Impacto sobre os testes anteriores
+
+- P1-002 (`Volume`) comprova compilação e plot da série financeira documentada na seção 4.2.
+- P1-004 (`FinancialVol(False, False)`) comprova compilação e plot da função de volume financeiro com parâmetros explícitos.
+- Os dois testes não devem ser contados como duas classes distintas de atividade de mercado.
+- A equivalência numérica entre Volume e FinancialVol ainda precisa ser medida; diferenças podem decorrer das opções de inclusão/exclusão e da implementação do indicador.
+- A dimensão de quantidade negociada ainda não foi testada no Profit One; foram criados P1-006 (`Quantity`) e P1-007 (`QuantityVol(False, False)`).
+
+## 4. Regra de VWAP
+
+O Manual NTSL 4.4 define VWAP como preço médio ponderado pelo volume e documenta `VWAP(1)` como periodicidade diária (seção 20.151, p. 435). O manual não especifica nessa seção o horário de início operacional intradiário nem comprova que o acumulador diário exclui pré-abertura.
+
+A VWAP própria do LSD não será codificada até validar a fonte de peso quantitativo no Profit One e o comportamento da barra que atravessa a abertura.
+
+## 5. Regra temporal e gráficos atemporais
+
+O Manual NTSL 4.4 define `Time()` como hora de abertura do candle (seção 16.55, p. 166), e `Date()` como data do candle (seção 16.15, p. 119).
+
+Em gráfico atemporal, uma barra pode iniciar antes de 09:00 e terminar depois de 09:00. A série OHLC dessa barra agrega negócios de ambos os lados do limite e não permite separar exatamente a parcela anterior e posterior às 09:00. O gate baseado em `Time() >= 900` exclui essa barra inteira quando sua abertura é anterior às 09:00; isso evita contaminação por pré-abertura, mas pode descartar negócios legítimos após 09:00.
+
+A implementação deve sinalizar a barra de fronteira como parcial/ambígua, não atribuir seus dados integralmente à sessão. O teste P1-008 verificará a leitura de Time() no gráfico real de 60000T.
+
+## 6. Fontes
+
+Manual NTSL Versão 4.4, 03/08/2026:
+- Seção 4.2, p. 5 — Quantity e Volume.
+- Seção 16.15, p. 119 — Date().
+- Seção 16.55, p. 166 — Time().
+- Seção 20.53, p. 306 — FinancialVol().
+- Seção 20.102, p. 372 — QuantityVol().
+- Seção 20.147 — Trades().
+- Seção 20.151, p. 435 — VWAP().
