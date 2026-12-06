@@ -1,0 +1,256 @@
+// ============================================================================
+// LIQUIDITY SWEEP DETECTOR — LSD-CORE-ONE
+// Versão: 1.1.0-ALPHA
+// Plataforma mínima: Profit One 5.0.4.43
+// Perfil inicial: WINFUT — gráfico 60000T
+//
+// REFERÊNCIA DE ENGENHARIA:
+// Organização modular, cabeçalhos, dependências e rastreabilidade inspirados
+// no padrão estrutural do BRICKMASTER. Regras de mercado são específicas do LSD.
+//
+// OBJETIVO
+// Módulo 1 — Novo Dia / Reset
+// Módulo 2 — Controle de Sessão (09:00 BRT)
+// Módulo 3 — Liquidity Mapping (máxima/mínima da sessão)
+// Módulo 4 — Sweep Candidate (excursão além do extremo anterior)
+// Módulo 5 — Reclaim Observed (fechamento retorna para dentro do nível)
+// Módulo 6 — Plotagem dos níveis e eventos
+//
+// LIMITES DESTA ALPHA
+// - Sweep Candidate é uma excursão observada, não prova de caça-stop.
+// - Reclaim é classificado separadamente; não confirma reversão.
+// - Se a mesma barra violar máxima e mínima anteriores, marca ambiguidade.
+// - Sem Delta, OFI, VolumeAtPrice, VWAP ou funções exclusivas Pro/Ultra.
+// - Não envia ordens. Não utiliza PRINT/ConsoleLog.
+// - Ainda requer compilação e replay pelo usuário.
+// ============================================================================
+
+input
+  HorarioAbertura(900);
+  TickSize(5.0);
+  ExcursaoMinimaTicks(1);
+  MostrarNiveis(true);
+  MostrarSweep(true);
+  MostrarReclaim(true);
+
+var
+  // ---------- MÓDULO 1 — NOVO DIA / RESET ----------
+  NovoDia                    : Boolean;
+
+  // ---------- MÓDULO 2 — CONTROLE DE SESSÃO ----------
+  SessaoAtiva                : Boolean;
+
+  // ---------- MÓDULO 3 — LIQUIDITY MAPPING ----------
+  MaximaSessao               : Float;
+  MinimaSessao               : Float;
+  ReferenciaMaxima           : Float;
+  ReferenciaMinima           : Float;
+
+  // ---------- MÓDULO 4 — SWEEP CANDIDATE ----------
+  SweepSuperiorAtivo         : Boolean;
+  SweepInferiorAtivo         : Boolean;
+  NovoSweepSuperior          : Boolean;
+  NovoSweepInferior          : Boolean;
+  ReferenciaSweepSuperior    : Float;
+  ReferenciaSweepInferior    : Float;
+  ExtremoSweepSuperior       : Float;
+  ExtremoSweepInferior       : Float;
+  ExcursaoSuperiorTicks      : Float;
+  ExcursaoInferiorTicks      : Float;
+  BarraAmbigua               : Boolean;
+
+  // ---------- MÓDULO 5 — RECLAIM OBSERVED ----------
+  ReclaimSuperior            : Boolean;
+  ReclaimInferior            : Boolean;
+
+begin
+
+  // ==========================================================================
+  // MÓDULO 1 — NOVO DIA / RESET
+  // Regra definida pelo usuário: mudança de Date entre barras consecutivas.
+  // ==========================================================================
+  NovoDia := false;
+  if Date <> Date[1] then
+    NovoDia := true;
+
+  if NovoDia then
+  begin
+    SessaoAtiva := false;
+
+    MaximaSessao := 0;
+    MinimaSessao := 0;
+    ReferenciaMaxima := 0;
+    ReferenciaMinima := 0;
+
+    SweepSuperiorAtivo := false;
+    SweepInferiorAtivo := false;
+
+    ReferenciaSweepSuperior := 0;
+    ReferenciaSweepInferior := 0;
+    ExtremoSweepSuperior := 0;
+    ExtremoSweepInferior := 0;
+
+    ExcursaoSuperiorTicks := 0;
+    ExcursaoInferiorTicks := 0;
+  end;
+
+  // Eventos são pulsos de uma barra. Não manter true nas barras seguintes.
+  NovoSweepSuperior := false;
+  NovoSweepInferior := false;
+  ReclaimSuperior := false;
+  ReclaimInferior := false;
+  BarraAmbigua := false;
+
+  // ==========================================================================
+  // MÓDULO 2 — CONTROLE DE SESSÃO
+  // Pré-abertura não participa dos cálculos. Sessão WINFUT: 09:00 BRT.
+  // ==========================================================================
+  if TimeExchange >= HorarioAbertura then
+  begin
+
+    // Primeira barra operacional: inicializar níveis, sem sweep retroativo.
+    if not SessaoAtiva then
+    begin
+      SessaoAtiva := true;
+      MaximaSessao := High;
+      MinimaSessao := Low;
+    end
+    else
+    begin
+
+      // ======================================================================
+      // MÓDULO 3 — LIQUIDITY MAPPING
+      // Congelar as referências antes de atualizar os extremos da barra atual.
+      // ======================================================================
+      ReferenciaMaxima := MaximaSessao;
+      ReferenciaMinima := MinimaSessao;
+
+      // ======================================================================
+      // MÓDULO 4 — SWEEP CANDIDATE
+      // Detectar excursão mínima além da referência conhecida anteriormente.
+      // ======================================================================
+
+      if (not SweepSuperiorAtivo) and
+         (High >= ReferenciaMaxima + (TickSize * ExcursaoMinimaTicks)) then
+      begin
+        SweepSuperiorAtivo := true;
+        NovoSweepSuperior := true;
+        ReferenciaSweepSuperior := ReferenciaMaxima;
+        ExtremoSweepSuperior := High;
+      end;
+
+      if SweepSuperiorAtivo then
+      begin
+        if High > ExtremoSweepSuperior then
+          ExtremoSweepSuperior := High;
+
+        if TickSize > 0 then
+          ExcursaoSuperiorTicks :=
+            (ExtremoSweepSuperior - ReferenciaSweepSuperior) / TickSize;
+      end;
+
+      if (not SweepInferiorAtivo) and
+         (Low <= ReferenciaMinima - (TickSize * ExcursaoMinimaTicks)) then
+      begin
+        SweepInferiorAtivo := true;
+        NovoSweepInferior := true;
+        ReferenciaSweepInferior := ReferenciaMinima;
+        ExtremoSweepInferior := Low;
+      end;
+
+      if SweepInferiorAtivo then
+      begin
+        if Low < ExtremoSweepInferior then
+          ExtremoSweepInferior := Low;
+
+        if TickSize > 0 then
+          ExcursaoInferiorTicks :=
+            (ReferenciaSweepInferior - ExtremoSweepInferior) / TickSize;
+      end;
+
+      // Uma barra que viola os dois lados não permite inferir a sequência
+      // intrabar apenas com OHLC. Preservar candidatos, sinalizar ambiguidade.
+      if NovoSweepSuperior and NovoSweepInferior then
+        BarraAmbigua := true;
+
+      // ======================================================================
+      // MÓDULO 5 — RECLAIM OBSERVED
+      // Reclaim é retorno do fechamento para o lado anterior da referência.
+      // Não equivale a reversão confirmada.
+      // ======================================================================
+
+      if SweepSuperiorAtivo and (Close < ReferenciaSweepSuperior) then
+      begin
+        ReclaimSuperior := true;
+        SweepSuperiorAtivo := false;
+      end;
+
+      if SweepInferiorAtivo and (Close > ReferenciaSweepInferior) then
+      begin
+        ReclaimInferior := true;
+        SweepInferiorAtivo := false;
+      end;
+
+      // Atualizar extremos da sessão APÓS testar os níveis anteriores.
+      if High > MaximaSessao then
+        MaximaSessao := High;
+
+      if Low < MinimaSessao then
+        MinimaSessao := Low;
+
+    end;
+  end;
+
+  // ==========================================================================
+  // MÓDULO 6 — PLOTAGEM
+  // Plot 1: máxima da sessão
+  // Plot 2: mínima da sessão
+  // Plot 3: sweep superior candidato
+  // Plot 4: sweep inferior candidato
+  // Plot 5: reclaim de sweep superior
+  // Plot 6: reclaim de sweep inferior
+  // ==========================================================================
+  if SessaoAtiva then
+  begin
+    if MostrarNiveis then
+    begin
+      Plot(MaximaSessao);
+      Plot2(MinimaSessao);
+    end
+    else
+    begin
+      NoPlot(1);
+      NoPlot(2);
+    end;
+
+    if MostrarSweep and NovoSweepSuperior then
+      Plot3(High)
+    else
+      NoPlot(3);
+
+    if MostrarSweep and NovoSweepInferior then
+      Plot4(Low)
+    else
+      NoPlot(4);
+
+    if MostrarReclaim and ReclaimSuperior then
+      Plot5(Close)
+    else
+      NoPlot(5);
+
+    if MostrarReclaim and ReclaimInferior then
+      Plot6(Close)
+    else
+      NoPlot(6);
+  end
+  else
+  begin
+    NoPlot(1);
+    NoPlot(2);
+    NoPlot(3);
+    NoPlot(4);
+    NoPlot(5);
+    NoPlot(6);
+  end;
+
+end
