@@ -95,6 +95,16 @@ Os protótipos foram escritos a partir do Manual NTSL 4.4 fornecido no projeto:
 - **Evidência:** captura enviada pelo usuário em 2026-12-06; versão 5.0.4.43 visível na interface.
 - **Conclusão:** `QuantityVol(False, False)` compila e produz saída visual no Profit One. A equivalência numérica e o efeito dos parâmetros ainda precisam ser medidos.
 
+### Evidência adicional — candle WINFUT de abertura regular
+
+- **Resumo exibido pelo Profit:** 04/12/2026 09:03:02.
+- **OHLC:** abertura 171.160; máxima 171.450; mínima 170.620; fechamento 170.775.
+- **Atividade:** volume financeiro 7,22B; 60.000 negócios; contratos negociados 211,25k.
+- **Amplitude:** 830 pontos.
+- **Leitura:** a captura documenta um candle 60000T com resumo às 09:03:02, após a abertura regular das 09:00. É evidência útil do comportamento real do gráfico no início do pregão.
+- **Limite da evidência:** o resumo isolado não mostra a hora de início do candle nem o valor do pulso NovoDia na mesma barra. Portanto, complementa, mas não substitui, a confirmação visual de alinhamento entre o primeiro candle da nova data e o evento `Date <> Date[1]`.
+- **Evidência enviada pelo usuário:** 2026-12-06.
+
 ### P1-009 — NEW_DAY por Date <> Date[1]
 
 - **Compilação:** PASS — usuário confirmou a compilação de `LSD_P1_009_NEW_DAY.src` no Profit One 5.0.4.43.
