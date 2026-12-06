@@ -4,7 +4,7 @@
 **Alvo:** Profit One 5.0.4.43 (licença Cliente)  
 **Branch:** main  
 **Marco:** M0 — Smoke tests de compatibilidade NTSL  
-**Estado:** quatro smoke tests compilados pelo usuário; validação comparativa dos valores ainda pendente
+**Estado:** cinco smoke tests compilados pelo usuário; validação comparativa e de sessão ainda pendente
 
 ## 1. Objetivo do marco
 
@@ -65,14 +65,20 @@ Os protótipos foram escritos a partir do Manual NTSL 4.4 fornecido no projeto:
 - **Evidência:** captura de tela enviada pelo usuário em 2026-12-06.
 - **Conclusão:** a chamada FinancialVol(False, False) compila e produz saída visual no ambiente-alvo. Não considerar a unidade ou a equivalência econômica validadas apenas pela escala do gráfico.
 
-### Demais smoke tests
+### P1-005 — VWAP(1)
 
-VWAP(1) permanece PENDENTE de compilação e execução.
+- **Compilação:** PASS — usuário confirmou que `LSD_P1_005_VWAP_DAILY.src` compilou no Profit One 5.0.4.43.
+- **Execução/plot:** PASS parcial — a captura mostra uma linha contínua laranja sobre o gráfico WINFUT, compatível com a saída do indicador VWAP(1).
+- **Comparação visual:** PENDENTE — a captura não identifica uma VWAP nativa independente para comparação direta.
+- **Validação de sessão:** PENDENTE — a linha visível não comprova que o cálculo começou às 09:00 BRT nem que excluiu a pré-abertura.
+- **Evidência:** captura de tela enviada pelo usuário em 2026-12-06.
+- **Conclusão:** VWAP(1) compila e gera saída visual no ambiente-alvo. Não aprovar ainda seu uso no núcleo até confirmar equivalência e âncora temporal.
 
 ## 5. Próximo marco
 
-Após concluir as comparações numéricas de OHLC/Volume e receber os resultados dos três smoke tests restantes:
-1. corrigir apenas incompatibilidades comprovadas;
-2. validar reset diário às 09:00 BRT usando Date()/Time() do candle;
-3. implementar a máquina de estados do sweep/reclaim/acceptance;
-4. integrar VWAP e métricas auxiliares somente após validar seu escopo de sessão.
+Concluir a validação numérica de OHLC, Volume, Trades e FinancialVol; comparar VWAP(1) com a VWAP nativa; e comprovar se o escopo diário respeita a abertura operacional às 09:00 BRT. Se não respeitar, implementar VWAP própria ancorada às 09:00. Depois:
+1. validar reset diário com Date()/Time() do candle;
+2. implementar a máquina de estados do sweep/reclaim/acceptance;
+3. integrar somente métricas cuja semântica e disponibilidade estejam comprovadas.
+
+
