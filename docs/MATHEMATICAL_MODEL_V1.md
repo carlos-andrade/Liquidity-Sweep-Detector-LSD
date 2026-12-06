@@ -1,179 +1,105 @@
 # Modelo Matemático V1 — Liquidity Sweep Detector
 
-**Versão:** 0.1.0-DRAFT  
+**Versão:** 0.2.0-DRAFT  
 **Data:** 2026-12-06  
 **Plataforma mínima:** Profit One  
-**Ativo de referência:** WINFUT  
-**Unidade de preço:** ticks do contrato
+**Ativo de referência:** WINFUT
 
-Este documento define variáveis e relações iniciais. Não fixa limiares numéricos: estes deverão ser calibrados apenas em amostra de desenvolvimento e validados fora da amostra.
+Este documento define relações iniciais e não fixa limiares numéricos. Os parâmetros serão calibrados apenas em amostra de desenvolvimento e validados fora da amostra.
 
 ## 1. Convenções
 
-- (\tau): tamanho mínimo do tick do contrato.
-- (R): preço da referência intraday.
-- (H_t,L_t,C_t): máxima, mínima e fechamento da barra (t).
-- (V_t): volume negociado na barra.
-- (N_t): número de negócios, se disponível.
-- (t_0): abertura da sessão operacional.
-- Todos os estados, acumuladores, médias e janelas reiniciam em (t_0).
+- τ: tick size do contrato.
+- R: preço da referência intraday.
+- Ht, Lt, Ct: máxima, mínima e fechamento da barra.
+- Vt: volume negociado.
+- Nt: número de negócios, via Trades(), se validado.
+- Ft: volume financeiro, via FinancialVol(False, False), se validado.
+- Wt: VWAP diária, via VWAP(1), se validada.
+- t0: abertura da sessão operacional.
 
-Na V1, referências são criadas no próprio dia e só podem ser usadas depois de conhecidas. Não carregar níveis automáticos do dia anterior.
+Todos os acumuladores, médias, baselines e estados reiniciam em t0. Na V1, níveis automáticos são formados no próprio dia.
 
-## 2. Direção do sweep
+## 2. Sweep superior
 
-### Sweep superior
+Eup(t) = (Ht - R) / τ
 
-Uma referência (R) é varrida para cima quando:
+Há candidato de sweep superior quando Ht > R e Eup(t) >= θ_sweep. É uma hipótese de reversão vendedora, não confirmação.
 
-[
-E^{up}_t = \frac{H_t-R}{\tau}
-]
+## 3. Sweep inferior
 
-e (E^{up}_t \geq \theta_{sweep}), com (H_t>R).
+Edown(t) = (R - Lt) / τ
 
-O evento é um candidato de reversão vendedora, não uma confirmação.
+Há candidato de sweep inferior quando Lt < R e Edown(t) >= θ_sweep. É uma hipótese de reversão compradora, não confirmação.
 
-### Sweep inferior
+θ_sweep é configurável em ticks; ainda não foi calibrado.
 
-[
-E^{down}_t = \frac{R-L_t}{\tau}
-]
+## 4. Excursão e duração
 
-e (E^{down}_t \geq \theta_{sweep}), com (L_t<R).
+Armazenar referência, extremo, excursão máxima em ticks, primeira violação, tempo até o extremo e barras desde o evento. O evento não pode atualizar extremos com dados anteriores à sua criação.
 
-O evento é um candidato de reversão compradora, não uma confirmação.
+## 5. Reclaim
 
-(\theta_{sweep}) é parâmetro configurável em ticks. O valor não está definido nesta fase.
+Após sweep superior, reclaim ocorre quando Ct < R. Após sweep inferior, reclaim ocorre quando Ct > R. O fechamento é a regra conservadora de barra. Reclaim precisa ocorrer dentro de W_reclaim. Não presumir sequência intrabar quando apenas OHLC estiver disponível.
 
-## 3. Excursão máxima
+## 6. Acceptance
 
-Para cada evento, armazenar:
-- nível (R);
-- extremo máximo/mínimo alcançado;
-- excursão máxima em ticks;
-- número de barras desde a violação;
-- horário da primeira violação;
-- horário do extremo observado.
+Acceptance é permanência além do nível por K fechamentos consecutivos ou regra temporal equivalente. Sweep superior: fechamentos acima de R; sweep inferior: fechamentos abaixo de R. K e janela serão calibrados posteriormente.
 
-Não atualizar o extremo usando barras anteriores à criação do evento.
+## 7. Volume relativo intrassessão
 
-## 4. Reclaim
+RVOL(t) = Vt / BaselineVolume_same_time_today
 
-Após sweep superior, reclaim ocorre quando o preço retorna e fecha do lado inferior da referência, conforme regra configurável.
+O baseline usa apenas observações anteriores do dia corrente em horário comparável. Se não houver amostra suficiente, retornar BASELINE_NOT_READY; nunca preencher com dados do dia anterior.
 
-[
-Reclaim^{up}_t = (C_t < R)
-]
+## 8. Volume financeiro
 
-Após sweep inferior:
+Ft é o valor fornecido por FinancialVol(False, False), sujeito à validação contra o indicador nativo e à semântica de exclusão/inclusão de leilões e trades diretos. O parâmetro SoAgressores depende do opcional Plugin Tape Reading. Volume financeiro mede atividade econômica negociada; não identifica sozinho o lado agressor nem prova absorção.
 
-[
-Reclaim^{down}_t = (C_t > R)
-]
+## 9. Resposta do preço ao volume
 
-O fechamento é usado como regra conservadora de barra. Uma regra intrabar exigiria dados e sequência que o núcleo OHLC pode não fornecer.
+PE(t) = (abs(Ct - C(t-1)) / τ) / max(Vt, ε)
 
-Reclaim deve ocorrer dentro de (W_{reclaim}) barras após a violação. Se a janela terminar sem retorno, o evento não é automaticamente uma reversão.
+Baixa eficiência de deslocamento com volume alto pode ser evidência candidata para investigação. Sem dados de agressor e sequência do livro, não chamar isso de absorção comprovada.
 
-## 5. Acceptance
+## 10. VWAP
 
-Acceptance é uma classificação separada de reclaim. Definir por permanência além do nível durante (K) fechamentos consecutivos ou por uma regra temporal equivalente:
+VWAP(1) é documentada como VWAP diária. Deve ser comparada com a VWAP nativa no gráfico e com a sessão operacional. Se a função não reiniciar no horário desejado ou não corresponder à sessão definida, a V1 deverá calcular/ancorar a VWAP por método compatível e validado, ou marcar a variável indisponível.
 
-- acima de (R), para sweep superior;
-- abaixo de (R), para sweep inferior.
-
-(K) e a janela de aceitação são parâmetros ainda não calibrados. Um evento pode permanecer sem confirmação se nenhum critério for satisfeito.
-
-## 6. Volume relativo intrassessão
-
-O volume da barra/evento pode ser comparado apenas com observações anteriores do mesmo dia:
-
-[
-RVOL_t = \frac{V_t}{BaselineVolume_{same\_time,\;today}}
-]
-
-A baseline deve ser construída sem incluir a própria observação futura e sem importar dias anteriores. Se a amostra intraday ainda for insuficiente, retornar estado `BASELINE_NOT_READY`; não preencher com dados de ontem.
-
-O baseline pode usar mediana de barras anteriores comparáveis do mesmo dia, desde que haja quantidade mínima de observações.
-
-## 7. Eficiência de deslocamento
-
-Uma medida exploratória de deslocamento por volume:
-
-[
-PE_t = \frac{|C_t-C_{t-1}|/\tau}{\max(V_t,\epsilon)}
-]
-
-Esta razão não é uma medida direta de absorção. Valores baixos com volume alto podem motivar investigação, mas não provam liquidez passiva absorvendo agressão, especialmente sem dados de agressor.
-
-## 8. Trade Delta e OFI — módulos não obrigatórios
+## 11. Delta e OFI — extensões
 
 Se uma versão Pro disponibilizar dados confiáveis de agressão:
 
-[
-\Delta_t = AggBuy_t - AggSell_t
-]
+Delta(t) = AggBuy(t) - AggSell(t)
 
-[
-CVD_t = \sum_{i=t_0}^{t}\Delta_i
-]
+CVD(t) = soma de Delta desde t0
 
-O CVD reinicia em (t_0). Não misturar sessões.
+CVD reinicia em t0. OFI requer alterações sequenciais de melhor bid/ask e quantidades; snapshot isolado não basta.
 
-OFI requer alterações sequenciais de melhor bid/ask e quantidades. Não calcular OFI a partir de uma fotografia isolada. A fórmula e o tratamento de eventos devem ser definidos em documento próprio, após confirmar que a plataforma entrega a sequência necessária.
+## 12. Confirmação estrutural
 
-## 9. VWAP
+Após reclaim, observar W_confirm para quebra de microestrutura oposta à excursão. A referência estrutural precisa estar confirmada antes de ser usada; não usar pivô futuro retrospectivamente.
 
-Se VWAP diária estiver disponível e validada no Profit One:
+## 13. Ambiguidade intrabar
 
-[
-VWAP_t = \frac{\sum_{i=t_0}^{t} P_i V_i}{\sum_{i=t_0}^{t} V_i}
-]
+Com OHLC, não se sabe necessariamente se máxima ou mínima ocorreu primeiro. Se uma barra atravessar a referência e também fechar do lado oposto, marcar sequência intrabar desconhecida; não inventar ordem de negócios.
 
-A VWAP deve iniciar na sessão atual. A fonte pode fornecer cálculo nativo; se for utilizada função nativa, comparar o resultado com a definição e confirmar o reset. Não assumir equivalência sem teste.
+## 14. Máquina de estados
 
-## 10. Confirmação estrutural
+IDLE -> LEVEL_ARMED -> SWEEP_CANDIDATE -> RECLAIM_OBSERVED ou ACCEPTANCE_OUTSIDE -> CONFIRMATION_PENDING -> REVERSAL_CONFIRMED ou BREAKOUT_CONTINUATION -> INVALIDATED ou EXPIRED
 
-Depois do reclaim, observar uma janela (W_{confirm}) para quebra de microestrutura oposta à excursão:
+Reinício da sessão limpa estados transitórios do dia anterior.
 
-- sweep inferior: confirmação compradora requer superar uma referência estrutural formada depois do evento;
-- sweep superior: confirmação vendedora requer perder uma referência estrutural formada depois do evento.
+## 15. Parâmetros pendentes
 
-A referência estrutural deve estar confirmada antes de ser usada. Não usar pivô futuro retrospectivamente.
-
-## 11. Ambiguidade intrabar
-
-Com apenas OHLC, não se sabe necessariamente se a máxima ou mínima ocorreu primeiro dentro da barra. Se uma mesma barra atravessar o nível e também fechar do lado oposto, registrar a ambiguidade e não inventar a sequência dos negócios.
-
-O motor de estados deve distinguir:
-- evento observável com sequência conhecida;
-- evento detectado apenas por OHLC, com sequência intrabar desconhecida.
-
-## 12. Máquina de estados
-
-```text
-IDLE
-  -> LEVEL_ARMED
-  -> SWEEP_CANDIDATE
-  -> RECLAIM_OBSERVED | ACCEPTANCE_OUTSIDE
-  -> CONFIRMATION_PENDING
-  -> REVERSAL_CONFIRMED | BREAKOUT_CONTINUATION
-  -> INVALIDATED | EXPIRED
-```
-
-As transições devem ser monotônicas no tempo. Reinício de sessão limpa estados transitórios do dia anterior.
-
-## 13. Parâmetros ainda em aberto
-
-- theta_sweep (ticks);
+- θ_sweep;
 - W_reclaim;
 - K_acceptance;
 - W_acceptance;
 - W_confirm;
 - regra de microestrutura;
-- baseline mínimo de volume;
+- baseline mínimo intrassessão;
 - política para barra ambígua;
-- definição exata da sessão WINFUT e tratamento de leilões.
+- horário exato de abertura operacional WINFUT.
 
-Nenhum valor deve ser escolhido com base em otimização sobre o conjunto final de teste.
+Nenhum valor será escolhido com base no conjunto final de teste.
