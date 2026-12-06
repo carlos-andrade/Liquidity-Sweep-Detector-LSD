@@ -50,7 +50,11 @@ Módulos opcionais (não bloqueantes):
     Ultra -> VolumeAtPrice e extensões
 ```
 
-## 3. Camada de dados mínima — LSD-CORE
+## 3. Primeira implementação — LSD-CORE-ONE V1.0.0-ALPHA
+
+O primeiro script integrado encontra-se em `src/ntsl/core/LSD_CORE_ONE_V1_0_0.src`. Nesta alpha, o núcleo executa reset por mudança de data (`Date <> Date[1]`), habilita a sessão às 09:00 BRT (`TimeExchange() >= 900`), inicializa e atualiza máxima/mínima da sessão e marca novos extremos. Extensão de extremo não equivale a sweep confirmado. Reclaim, acceptance e confirmação estrutural permanecem fora desta primeira compilação. O arquivo aguarda teste real no Profit One 5.0.4.43.
+
+## 4. Camada de dados mínima — LSD-CORE
 
 A V1-One deve conseguir operar com:
 - timestamp/índice de barra e sessão;
@@ -62,7 +66,7 @@ A V1-One deve conseguir operar com:
 
 VWAP, Trades e funções L1 serão habilitadas no núcleo somente após compilação e teste na versão Profit One utilizada. Se uma função não estiver disponível, o núcleo deve possuir alternativa baseada em dados básicos, sem simular uma variável que não existe.
 
-## 4. Camada L1 opcional
+## 5. Camada L1 opcional
 
 O manual NTSL 4.4 lista AskPrice, AskSize, BidPrice, BidSize e BookSpread como funções de disponibilidade ampla. Isso é evidência documental, não prova de atualização confiável em todos os contextos One.
 
@@ -73,7 +77,7 @@ Após teste, a camada poderá:
 
 Uma fotografia estática de bid/ask não é OFI. OFI L1 exige sequência temporal de mudanças de preço/tamanho e tratamento de eventos. Se NTSL não expuser a sequência com granularidade suficiente, não declarar OFI no indicador.
 
-## 5. Camada Delta opcional
+## 6. Camada Delta opcional
 
 O manual NTSL 4.4 identifica funções como AgressionVolBuy, AgressionVolSell e AccAgressSaldo como disponíveis em Pro/Ultra ou módulo Scalper, não como requisito universal Profit One.
 
@@ -83,11 +87,11 @@ Consequências:
 - não exigir o módulo Scalper;
 - verificar unidade, janela, reset, atualização e equivalência antes de usar.
 
-## 6. Camada Ultra opcional
+## 7. Camada Ultra opcional
 
 VolumeAtPrice e funcionalidades dependentes de Ultra/Automação Premium ficam fora do núcleo e não serão necessárias para V1-One.
 
-## 7. Liquidity Mapping
+## 8. Liquidity Mapping
 
 Referências possíveis:
 - máxima/mínima da sessão corrente, usando somente informação já observada;
@@ -99,7 +103,7 @@ Referências possíveis:
 
 Cada nível contém preço, tipo, origem, timestamp, sessão, regra de validade e estado.
 
-## 8. Sweep Detection
+## 9. Sweep Detection
 
 O evento candidato requer:
 - referência conhecida antes do evento;
@@ -110,7 +114,7 @@ O evento candidato requer:
 
 O retorno para dentro do nível não é requisito de detecção. É evento posterior (reclaim).
 
-## 9. Resposta de preço e volume
+## 10. Resposta de preço e volume
 
 No núcleo One, medir:
 - volume da barra/evento;
@@ -121,7 +125,7 @@ No núcleo One, medir:
 
 Não inferir agressão, absorção passiva ou intenção a partir de volume total isolado.
 
-## 10. Confirmação
+## 11. Confirmação
 
 Estados posteriores:
 - RECLAIM_OBSERVED;
@@ -134,7 +138,7 @@ Estados posteriores:
 
 Critérios quantitativos serão fixados em MATHEMATICAL_MODEL_V1 e validados sem look-ahead.
 
-## 11. Máquina de estados
+## 12. Máquina de estados
 
 ```text
 IDLE
@@ -146,7 +150,7 @@ IDLE
  -> INVALIDATED | EXPIRED
 ```
 
-## 12. Contrato de saída
+## 13. Contrato de saída
 
 Cada evento deve registrar:
 - event_id, ativo, sessão, timeframe;
@@ -157,6 +161,6 @@ Cada evento deve registrar:
 - data_quality_tier e capabilities presentes;
 - estado final, razões, versão e parâmetros.
 
-## 13. Separação pesquisa/execução
+## 14. Separação pesquisa/execução
 
 V1 é indicador/detector e classificador. Não envia ordens. Gestão de posição, sizing e automação ficam fora do escopo até validação independente.
