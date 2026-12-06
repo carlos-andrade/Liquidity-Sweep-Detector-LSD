@@ -65,8 +65,9 @@ Essas classificações são documentais; a compilação e execução no build Pr
 O projeto exige Profit One como plataforma mínima. A arquitetura anterior orientada ao Pro foi substituída.
 
 Núcleo:
-- preço/OHLC e volume;
-- volume financeiro e negócios, quando compilados;
+- preço/OHLC;
+- quantidade negociada (Quantity/QuantityVol), após validação;
+- volume financeiro (Volume/FinancialVol) e número de negócios, quando compilados;
 - VWAP diária, após validar sessão;
 - estrutura intraday;
 - excursão em ticks;
@@ -111,6 +112,7 @@ Todos os acumuladores, médias, baselines, estados transitórios e referências 
 - viés de seleção de níveis após observar o movimento;
 - look-ahead em pivôs e extremos;
 - ambiguidade intrabar com OHLC;
+- confundir quantidade negociada, volume financeiro e número de negócios;
 - confundir volume com agressão/absorção;
 - usar baseline de volume sem controlar horário;
 - ignorar custos, spread e slippage;
