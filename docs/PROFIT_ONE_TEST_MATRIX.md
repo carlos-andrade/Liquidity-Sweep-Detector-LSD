@@ -1,0 +1,66 @@
+# Matriz de Testes de Compatibilidade — Profit One
+
+**Versão:** 0.1.0  
+**Data:** 2026-12-06  
+**Estado:** roteiro para execução manual na instalação do usuário
+
+## 1. Objetivo
+
+Comprovar que o LSD-CORE-ONE pode ser compilado e executado no Profit One, sem funções exclusivas de produtos superiores.
+
+## 2. Ambiente a registrar
+
+Antes dos testes, anotar:
+- versão/build exata do Profit One;
+- sistema operacional;
+- corretora/feed de dados;
+- ativo e vencimento WINFUT;
+- tipo de gráfico e periodicidade;
+- data e horário do teste;
+- conta simulação/real (não enviar ordens).
+
+## 3. Sequência de testes
+
+| ID | Teste | Resultado esperado |
+|---|---|---|
+| P1-001 | Abrir Editor de Estratégias | Editor acessível na licença Profit One |
+| P1-002 | Compilar indicador mínimo com OHLC | Compilação sem erro |
+| P1-003 | Ler volume da barra | Valor consistente com gráfico |
+| P1-004 | Validar tick size WIN | Preços e excursões múltiplos do tick |
+| P1-005 | Criar máxima/mínima intraday | Níveis iniciam após abertura do dia |
+| P1-006 | Reiniciar sessão | Estado e acumuladores do dia anterior são zerados |
+| P1-007 | Calcular sweep superior/inferior | Excursão correta em ticks |
+| P1-008 | Reclaim | Retorno classificado sem antecipação |
+| P1-009 | Acceptance | Permanência além do nível classificada separadamente |
+| P1-010 | VWAP(1), se disponível | Valor comparado com VWAP visual e reset diário |
+| P1-011 | Trades(), se disponível | Contagem comparada com ferramenta de negócios |
+| P1-012 | Ask/Bid/Size/Spread, se disponível | Valores válidos; frequência de atualização documentada |
+| P1-013 | Replay | Estados não usam informação futura |
+| P1-014 | Ausência de função opcional | Núcleo continua compilando e executando |
+
+## 4. Testes negativos
+
+- Sem negócios na barra.
+- Gap de preço na abertura.
+- Leilão e transição de sessão.
+- Barra que ultrapassa o nível e fecha de volta.
+- Barra que atravessa nível superior e inferior no mesmo candle.
+- Múltiplas violações do mesmo nível.
+- Mudança de contrato/vencimento.
+- Dados ausentes ou congelados.
+
+## 5. Evidência exigida
+
+Para cada teste:
+- código-fonte mínimo;
+- captura ou log do compilador;
+- valores observados;
+- comparação com janela nativa do Profit;
+- conclusão: PASS, FAIL ou NOT AVAILABLE;
+- observações de versão/feed.
+
+## 6. Regra de aprovação
+
+P1-001 a P1-009 e P1-013/P1-014 são obrigatórios para aprovar o núcleo. VWAP, Trades e L1 são capacidades condicionais e não bloqueiam o núcleo se ausentes, desde que a ausência esteja registrada.
+
+Nenhum teste foi executado nesta documentação; este arquivo é o roteiro de verificação.
