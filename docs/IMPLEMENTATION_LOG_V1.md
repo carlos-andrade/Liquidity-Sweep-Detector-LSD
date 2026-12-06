@@ -4,7 +4,7 @@
 **Alvo:** Profit One 5.0.4.43 (licença Cliente)  
 **Branch:** main  
 **Marco:** M0 — Smoke tests de compatibilidade NTSL  
-**Estado:** três smoke tests compilados pelo usuário; validação comparativa dos valores ainda pendente
+**Estado:** quatro smoke tests compilados pelo usuário; validação comparativa dos valores ainda pendente
 
 ## 1. Objetivo do marco
 
@@ -57,9 +57,17 @@ Os protótipos foram escritos a partir do Manual NTSL 4.4 fornecido no projeto:
 - **Evidência:** captura de tela enviada pelo usuário em 2026-12-06.
 - **Conclusão:** a função compila e produz saída visual no ambiente-alvo; equivalência numérica ainda não certificada.
 
+### P1-004 — FinancialVol(False, False)
+
+- **Compilação:** PASS — usuário confirmou que `LSD_P1_004_FINANCIALVOL.src` compilou no Profit One 5.0.4.43.
+- **Execução/plot:** PASS parcial — a captura mostra uma série numérica plotada e escala abreviada em bilhões.
+- **Validação numérica:** PENDENTE — comparar barra a barra com o Volume Financeiro nativo, confirmando unidade, moeda, inclusão de contratos e tratamento de barras incompletas.
+- **Evidência:** captura de tela enviada pelo usuário em 2026-12-06.
+- **Conclusão:** a chamada FinancialVol(False, False) compila e produz saída visual no ambiente-alvo. Não considerar a unidade ou a equivalência econômica validadas apenas pela escala do gráfico.
+
 ### Demais smoke tests
 
-FinancialVol(False, False) e VWAP(1) permanecem PENDENTES de compilação e execução.
+VWAP(1) permanece PENDENTE de compilação e execução.
 
 ## 5. Próximo marco
 
