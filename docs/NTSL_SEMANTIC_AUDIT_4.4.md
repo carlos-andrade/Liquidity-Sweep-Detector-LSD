@@ -43,9 +43,9 @@ A VWAP própria do LSD não será codificada até validar a fonte de peso quanti
 
 O Manual NTSL 4.4 define `Time()` como hora de abertura do candle (seção 16.55, p. 166), `TimeExchange()` como horário do candle no timezone da bolsa (seção 16.56, p. 167), e `Date()` como data do candle (seção 16.15, p. 119). Para o perfil WINFUT com regra de 09:00 BRT, o gate deve usar `TimeExchange()` e a data do candle, não o relógio local do computador.
 
-Em gráfico atemporal, uma barra pode iniciar antes de 09:00 e terminar depois de 09:00. A série OHLC dessa barra agrega negócios de ambos os lados do limite e não permite separar exatamente a parcela anterior e posterior às 09:00. O gate baseado em `Time() >= 900` exclui essa barra inteira quando sua abertura é anterior às 09:00; isso evita contaminação por pré-abertura, mas pode descartar negócios legítimos após 09:00.
+Para o escopo deste projeto, a sessão regular do WINFUT na B3 começa às 09:00 BRT. Não presumir que o gráfico 60000T forma uma barra iniciada antes das 09:00 e concluída depois da abertura. Essa hipótese depende do comportamento real do Profit na transição entre sessões e ainda não foi observada nas evidências do projeto.
 
-A implementação deve sinalizar a barra de fronteira como parcial/ambígua, não atribuir seus dados integralmente à sessão. O teste P1-008 verificará a leitura de TimeExchange() no gráfico real de 60000T.
+A regra do LSD é objetiva: iniciar a sessão lógica na abertura regular às 09:00 BRT, usando `TimeExchange()` e a data do candle. Só tratar uma barra como atravessando a fronteira se isso for efetivamente observado no Profit One 5.0.4.43; não introduzir descarte de barra ou estado ambíguo por hipótese. O teste P1-008 confirma compilação e plot ativo nas barras visíveis, mas a transição 0→1 ainda requer histórico que mostre candles anteriores às 09:00.
 
 ## 6. Fontes
 
