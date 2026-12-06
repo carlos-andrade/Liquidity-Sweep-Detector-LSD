@@ -4,7 +4,7 @@
 **Alvo:** Profit One 5.0.4.43 (licença Cliente)  
 **Branch:** main  
 **Marco:** M0 — Smoke tests de compatibilidade NTSL  
-**Estado:** cinco smoke tests compilados pelo usuário; validação comparativa e de sessão ainda pendente
+**Estado:** seis smoke tests compilados pelo usuário; validação comparativa e de sessão ainda pendente
 
 ## 1. Objetivo do marco
 
@@ -17,6 +17,9 @@ Validar de forma isolada as séries e funções que poderão compor o núcleo LS
 - `src/ntsl/tests/LSD_P1_003_TRADES.src`
 - `src/ntsl/tests/LSD_P1_004_FINANCIALVOL.src`
 - `src/ntsl/tests/LSD_P1_005_VWAP_DAILY.src`
+- `src/ntsl/tests/LSD_P1_006_QUANTITY.src`
+- `src/ntsl/tests/LSD_P1_007_QUANTITYVOL.src`
+- `src/ntsl/tests/LSD_P1_008_SESSION_GATE.src`
 
 Os scripts são indicadores passivos, sem envio de ordens, sem PRINT e sem ConsoleLog.
 
@@ -74,6 +77,15 @@ Os protótipos foram escritos a partir do Manual NTSL 4.4 fornecido no projeto:
 - **Evidência:** captura de tela enviada pelo usuário em 2026-12-06.
 - **Conclusão:** VWAP(1) compila e gera saída visual no ambiente-alvo. Não aprovar ainda seu uso no núcleo até confirmar equivalência e âncora temporal.
 
+### P1-006 — Quantity
+
+- **Compilação:** PASS — usuário confirmou a compilação de `LSD_P1_006_QUANTITY.src` no Profit One.
+- **Ambiente observado:** Profit One 5.0.4.43; gráfico WINFUT em contexto de 60.000 negócios, conforme captura enviada em 2026-12-06.
+- **Execução/plot:** PASS parcial — a captura mostra uma série laranja plotada no painel do indicador LSD, com escala numérica própria.
+- **Validação numérica:** PENDENTE — não há comparação lado a lado com a série nativa de quantidade/contratos negociados por candle.
+- **Evidência:** captura de tela enviada pelo usuário em 2026-12-06; versão 5.0.4.43 visível na interface.
+- **Conclusão:** `Quantity` compila e produz saída visual no Profit One 5.0.4.43. Não certificar ainda equivalência numérica com a referência nativa.
+
 ## 5. Correção semântica após leitura integral dos tópicos pertinentes do Manual NTSL 4.4
 
 A seção 4.2 define `Quantity` como contratos negociados por candle e `Volume` como volume financeiro. As seções 20.53 e 20.102 definem respectivamente `FinancialVol` (volume financeiro) e `QuantityVol` (volume quantidade). Portanto, P1-002 e P1-004 validam duas APIs da dimensão financeira, não duas dimensões independentes. Foi criada a auditoria `docs/NTSL_SEMANTIC_AUDIT_4.4.md` e adicionados testes P1-006/007/008 para Quantity, QuantityVol e gate de sessão.
@@ -82,7 +94,7 @@ O Manual define `Date()` como data do candle (seção 16.15, p. 119), `Time()` c
 
 ## 6. Próximo marco
 
-Executar P1-006 a P1-008. Só depois de confirmar quantidade, tempo e política da barra de fronteira será implementada a VWAP própria e a máquina de estados. Depois:
+Executar P1-007 e P1-008. Só depois de confirmar quantidade, tempo e política da barra de fronteira será implementada a VWAP própria e a máquina de estados. Depois:
 1. validar reset diário com Date()/Time() do candle;
 2. implementar a máquina de estados do sweep/reclaim/acceptance;
 3. integrar somente métricas cuja semântica e disponibilidade estejam comprovadas.
