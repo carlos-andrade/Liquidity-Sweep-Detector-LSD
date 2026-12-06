@@ -11,7 +11,8 @@ Comprovar que o LSD-CORE-ONE pode ser compilado e executado no Profit One, sem f
 ## 2. Ambiente a registrar
 
 Antes dos testes, anotar:
-- versão/build exata do Profit One;
+- versão/build exata do Profit One: **5.0.4.43 (confirmada)**;
+- tipo de licença: **Cliente (confirmado)**;
 - sistema operacional;
 - corretora/feed de dados;
 - ativo e vencimento WINFUT;
