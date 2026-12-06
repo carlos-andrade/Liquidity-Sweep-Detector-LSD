@@ -4,7 +4,7 @@
 **Alvo:** Profit One 5.0.4.43 (licença Cliente)  
 **Branch:** main  
 **Marco:** M0 — Smoke tests de compatibilidade NTSL  
-**Estado:** fontes iniciais criadas; testes na plataforma pendentes
+**Estado:** primeiro smoke test compilado pelo usuário; validação visual dos plots ainda pendente
 
 ## 1. Objetivo do marco
 
@@ -32,11 +32,21 @@ Os protótipos foram escritos a partir do Manual NTSL 4.4 fornecido no projeto:
 
 ## 4. Estado de validação
 
-Nenhum dos scripts foi compilado ou executado no Profit One 5.0.4.43. Todos permanecem PENDENTES até que haja evidência do compilador e comparação no gráfico.
+### P1-001 — OHLC
+
+- **Compilação:** PASS — usuário confirmou que `LSD_P1_001_OHLC.src` compilou no Profit One 5.0.4.43.
+- **Ambiente observado:** Profit One 5.0.4.43; gráfico WINFUT WINZ26 60000T, conforme captura enviada.
+- **Execução/plots:** PENDENTE — a captura mostra o gráfico após a compilação, mas não permite confirmar isoladamente que os quatro plots Open, High, Low e Close estão visíveis e coincidentes com os candles.
+- **Evidência:** captura de tela enviada pelo usuário em 2026-12-06; não foi exibida mensagem de erro do compilador.
+- **Conclusão:** primeira dependência OHLC aceita pelo compilador nesse ambiente. Ainda não equivale à validação de todos os valores em execução.
+
+### Demais smoke tests
+
+Volume, Trades(), FinancialVol(False, False) e VWAP(1) permanecem PENDENTES de compilação e execução.
 
 ## 5. Próximo marco
 
-Após receber os resultados dos cinco smoke tests:
+Após confirmar visualmente os quatro plots OHLC e receber os resultados dos quatro smoke tests restantes:
 1. corrigir apenas incompatibilidades comprovadas;
 2. validar reset diário às 09:00 BRT usando Date()/Time() do candle;
 3. implementar a máquina de estados do sweep/reclaim/acceptance;
