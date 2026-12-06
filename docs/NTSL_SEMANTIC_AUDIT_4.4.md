@@ -41,11 +41,11 @@ A VWAP própria do LSD não será codificada até validar a fonte de peso quanti
 
 ## 5. Regra temporal e gráficos atemporais
 
-O Manual NTSL 4.4 define `Time()` como hora de abertura do candle (seção 16.55, p. 166), e `Date()` como data do candle (seção 16.15, p. 119).
+O Manual NTSL 4.4 define `Time()` como hora de abertura do candle (seção 16.55, p. 166), `TimeExchange()` como horário do candle no timezone da bolsa (seção 16.56, p. 167), e `Date()` como data do candle (seção 16.15, p. 119). Para o perfil WINFUT com regra de 09:00 BRT, o gate deve usar `TimeExchange()` e a data do candle, não o relógio local do computador.
 
 Em gráfico atemporal, uma barra pode iniciar antes de 09:00 e terminar depois de 09:00. A série OHLC dessa barra agrega negócios de ambos os lados do limite e não permite separar exatamente a parcela anterior e posterior às 09:00. O gate baseado em `Time() >= 900` exclui essa barra inteira quando sua abertura é anterior às 09:00; isso evita contaminação por pré-abertura, mas pode descartar negócios legítimos após 09:00.
 
-A implementação deve sinalizar a barra de fronteira como parcial/ambígua, não atribuir seus dados integralmente à sessão. O teste P1-008 verificará a leitura de Time() no gráfico real de 60000T.
+A implementação deve sinalizar a barra de fronteira como parcial/ambígua, não atribuir seus dados integralmente à sessão. O teste P1-008 verificará a leitura de TimeExchange() no gráfico real de 60000T.
 
 ## 6. Fontes
 
