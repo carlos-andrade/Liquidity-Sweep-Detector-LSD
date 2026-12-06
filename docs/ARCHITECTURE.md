@@ -54,7 +54,11 @@ Módulos opcionais (não bloqueantes):
 
 O primeiro script integrado encontra-se em `src/ntsl/core/LSD_CORE_ONE_V1_0_0.src`. Nesta alpha, o núcleo executa reset por mudança de data (`Date <> Date[1]`), habilita a sessão às 09:00 BRT (`TimeExchange() >= 900`), inicializa e atualiza máxima/mínima da sessão e marca novos extremos. Extensão de extremo não equivale a sweep confirmado. Reclaim, acceptance e confirmação estrutural permanecem fora desta primeira compilação. O arquivo aguarda teste real no Profit One 5.0.4.43.
 
-## 4. Camada de dados mínima — LSD-CORE
+## 4. Implementação V1.1.0-ALPHA — Sweep / Reclaim
+
+O script `src/ntsl/core/LSD_CORE_ONE_V1_1_0_SWEEP.src` acrescenta módulos explícitos de Liquidity Mapping, Sweep Candidate e Reclaim Observed. A referência é congelada antes da atualização dos extremos da barra atual, evitando que o próprio candle redefina o nível usado para testá-lo. A excursão mínima é configurada em ticks. O reclaim exige fechamento de volta ao lado anterior. Uma barra que viola ambos os extremos é sinalizada como ambígua. Essa versão ainda aguarda compilação e validação no Profit One; não contém acceptance, expiração ou confirmação de reversão.
+
+## 5. Camada de dados mínima — LSD-CORE
 
 A V1-One deve conseguir operar com:
 - timestamp/índice de barra e sessão;
