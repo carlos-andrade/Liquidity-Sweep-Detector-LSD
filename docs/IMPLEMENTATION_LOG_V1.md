@@ -106,9 +106,13 @@ Os protótipos foram escritos a partir do Manual NTSL 4.4 fornecido no projeto:
 
 A seção 4.2 define `Quantity` como contratos negociados por candle e `Volume` como volume financeiro. As seções 20.53 e 20.102 definem respectivamente `FinancialVol` (volume financeiro) e `QuantityVol` (volume quantidade). Portanto, P1-002 e P1-004 validam duas APIs da dimensão financeira, não duas dimensões independentes. Foi criada a auditoria `docs/NTSL_SEMANTIC_AUDIT_4.4.md` e adicionados testes P1-006/007/008 para Quantity, QuantityVol e gate de sessão.
 
-O Manual define `Date()` como data do candle (seção 16.15, p. 119), `Time()` como hora de abertura do candle (seção 16.55, p. 166) e `TimeExchange()` como hora no timezone da bolsa (seção 16.56, p. 167). O gate WINFUT 09:00 BRT foi ajustado para usar `TimeExchange()`. Em gráfico 60000T, uma barra pode atravessar 09:00. OHLC agregado não separa negócios pré e pós-abertura; a barra de fronteira deve ser tratada como parcial/ambígua ou excluída de forma conservadora.
+O Manual define `Date()` como data do candle (seção 16.15, p. 119), `Time()` como hora de abertura do candle (seção 16.55, p. 166) e `TimeExchange()` como hora no timezone da bolsa (seção 16.56, p. 167). O gate WINFUT 09:00 BRT usa `TimeExchange()`. Correção após observação do usuário: não presumir que uma barra 60000T começa antes das 09:00 e termina depois. A sessão regular começa às 09:00 BRT; qualquer hipótese de candle atravessando a fronteira depende de comportamento observado no Profit One, não de conjectura. A lógica do LSD não descartará barras por esse cenário hipotético.
 
-## 6. Próximo marco
+## 6. Correção de premissa temporal — 2026-12-06
+
+O usuário corrigiu a hipótese de barra 60000T das 08:58 às 09:03: não tratar esse cenário como fato. Para o WINFUT, a sessão regular B3 começa às 09:00 BRT. O teste P1-008 compilou e plotou 1,00 nas barras visíveis; falta apenas observar a transição em histórico que inclua horário anterior à abertura. Não criar descarte de barra de fronteira sem evidência concreta do comportamento do Profit.
+
+## 7. Próximo marco
 
 Comparar Quantity e QuantityVol com os indicadores nativos antes de escolher a fonte quantitativa. Validar o gate com histórico que inclua pré-abertura e sessão regular; depois definir política da barra de fronteira. Só então implementar VWAP própria e máquina de estados. Depois:
 1. validar reset diário com Date()/Time() do candle;
