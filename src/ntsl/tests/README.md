@@ -1,7 +1,7 @@
 # Testes mínimos NTSL — Profit One 5.0.4.43
 
 **Projeto:** Liquidity Sweep Detector (LSD)  
-**Status:** OHLC, Volume e Trades compilados; comparação numérica e dois testes restantes pendentes  
+**Status:** OHLC, Volume, Trades e FinancialVol compilados; comparação numérica e VWAP pendente  
 **Ambiente-alvo:** Profit One 5.0.4.43 — licença Cliente
 
 ## Objetivo
@@ -53,5 +53,5 @@ Não juntar os cinco testes em um único script. O isolamento permite identifica
 | OHLC | PASS | PENDENTE | Captura do usuário, 2026-12-06 | Compilou no Profit One 5.0.4.43; confirmar visualmente os quatro plots |
 | Volume | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Série plotada; comparar numericamente com Volume nativo |
 | Trades | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Série plotada em gráfico 60000T; comparar com Negócios nativo e conferir barras incompletas |
-| FinancialVol | PENDENTE | PENDENTE | — | — |
+| FinancialVol | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Série plotada; comparar numericamente com Volume Financeiro nativo e confirmar unidade |
 | VWAP diária | PENDENTE | PENDENTE | — | — |
