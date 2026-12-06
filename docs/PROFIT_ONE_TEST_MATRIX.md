@@ -44,6 +44,7 @@ Antes dos testes, anotar:
 | P1-018 | QuantityVol(False, False) | **PASS parcial — compilou e gerou plot no Profit One 5.0.4.43; comparação com Volume Quantidade nativo pendente** |
 | P1-019 | Session Gate por TimeExchange() | Compila e plota 1,00 nas barras visíveis; validar 0→1 em histórico que inclua período anterior às 09:00 |
 | P1-020 | Novo dia por `Date <> Date[1]` | `NovoDia` verdadeiro apenas na primeira barra cuja data difere da barra anterior; reinicializar estados/acumuladores |
+| P1-021 | LSD-CORE-ONE V1.0.0-ALPHA | Compila no Profit One; níveis só aparecem a partir de 09:00; máxima não decresce; mínima não cresce; novos extremos são marcados; reset por novo dia |
 
 ## 4. Testes negativos
 
@@ -72,5 +73,7 @@ Para cada teste:
 ## 6. Regra de aprovação
 
 P1-001 a P1-009, P1-013 e P1-014 são obrigatórios para aprovar o núcleo estrutural. P1-010, P1-011 e P1-015 devem ser testados por estarem documentados como disponíveis no Profit One; se falharem no build/licença efetivos, registrar a falha e ativar a degradação documentada. P1-012 é extensão L1 e não bloqueia o núcleo. P1-016 define se VWAP diária pode ser usada como contexto sem violar a regra de sessão. P1-017 recebeu PASS de compilação e PASS parcial de execução visual em 2026-12-06; a equivalência numérica com a série nativa de quantidade ainda não foi certificada. P1-018 recebeu PASS de compilação e PASS parcial de execução visual em 2026-12-06; a equivalência com Volume Quantidade nativo e Quantity ainda não foi certificada. P1-019 recebeu PASS de compilação e PASS parcial de execução: o plot mostrou 1,00 nas barras visíveis, mas não havia barras anteriores às 09:00 para verificar a transição 0→1. P1-020 foi especificado conforme regra fornecida pelo usuário; teste NTSL `LSD_P1_009_NEW_DAY.src` compilou e apresentou pulso isolado 0→1 na mudança de data, conforme captura de 2026-12-06. A confirmação do alinhamento exato com a primeira barra da nova data permanece como verificação final.
+
+Teste P1-021 criado para a primeira integração LSD-CORE-ONE V1.0.0-ALPHA; ainda sem resultado de compilação/execução.
 
 Estado atualizado em 2026-12-06: P1-002 (OHLC) recebeu PASS de compilação; P1-003 (Volume) recebeu PASS de compilação e PASS parcial de execução visual. A comparação numérica da série Volume com o dado nativo permanece pendente. Trades() recebeu PASS de compilação e PASS parcial de execução visual; a comparação com Negócios nativo permanece pendente. FinancialVol(False, False) recebeu PASS de compilação e PASS parcial de execução visual; a comparação com Volume Financeiro nativo e a confirmação de unidade permanecem pendentes. VWAP(1) recebeu PASS de compilação e PASS parcial de execução visual; comparação com a VWAP nativa e validação da âncora às 09:00 BRT permanecem pendentes.
