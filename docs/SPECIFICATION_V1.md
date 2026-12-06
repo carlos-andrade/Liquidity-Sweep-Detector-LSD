@@ -1,6 +1,6 @@
 # Especificação Funcional V1 — Liquidity Sweep Detector
 
-**Versão:** V1.1-DRAFT  
+**Versão:** V1.2-DRAFT  
 **Data:** 2026-12-06  
 **Plataforma mínima:** Profit One  
 **Estado:** especificação em revisão; implementação ainda não iniciada
@@ -25,11 +25,17 @@ Detectar varreduras de referências intraday e classificar separadamente a respo
 - V1: indicador/detector; sem envio automático de ordens.
 - Fonte de dados primária: dados efetivamente disponíveis no Profit One.
 
-## 4. Regra de sessão
+## 4. Regra de sessão — obrigatória
 
-Todos os acumuladores, médias, estatísticas, estados transitórios e janelas do núcleo devem iniciar na abertura da sessão operacional do dia e ser reiniciados no início da sessão seguinte.
+Para o WINFUT, a sessão operacional V1 começa às **09:00, horário de Brasília (BRT)**, início da negociação normal indicado pela B3. A pré-abertura das 08:55 não integra os acumuladores operacionais do LSD.
 
-Não misturar estatísticas do dia anterior com o dia atual. Na V1, níveis de sessões anteriores também ficam desativados como referências automáticas, salvo decisão expressa posterior. A abertura da sessão define o ponto zero dos cálculos diários.
+Às 09:00:
+- iniciar os acumuladores, médias, estatísticas e estados do dia;
+- iniciar a VWAP própria do LSD, se implementada;
+- começar a formação das referências intraday;
+- zerar qualquer estado transitório da sessão anterior.
+
+Não misturar dados do pregão anterior com os cálculos do dia atual. Na V1, níveis de sessões anteriores também ficam desativados como referências automáticas. A regra de sessão deverá ser parametrizada por ativo em versões futuras, mas o perfil inicial WINFUT é 09:00 BRT.
 
 ## 5. Requisitos funcionais
 
@@ -55,11 +61,11 @@ Detectar permanência além do nível segundo regra explícita de fechamento e/o
 
 ### RF-006 — Volume e resposta do preço
 
-Medir volume, número de negócios se disponível e deslocamento. Volume não pode ser rotulado como agressão ou absorção.
+Medir volume, número de negócios e volume financeiro, conforme funções confirmadas no Profit One. Volume não pode ser rotulado como agressão ou absorção.
 
 ### RF-007 — VWAP
 
-Usar VWAP intraday somente se confirmada no Profit One. Reiniciar na abertura da sessão operacional. Se indisponível, a função VWAP do classificador deve ser marcada como indisponível, sem impedir o núcleo.
+Usar VWAP(1) como contexto diário após validar que o reset e a sessão correspondem ao início operacional definido. Se a função nativa não respeitar a sessão pretendida, marcar indisponível e avaliar cálculo próprio iniciado às 09:00.
 
 ### RF-008 — Extensões de fluxo
 
@@ -101,7 +107,7 @@ Cada classificação deve expor evidências, dados disponíveis, versão, parâm
 - Compilar no Profit One.
 - Determinismo para os mesmos dados e parâmetros.
 - Sem look-ahead ou repainting.
-- Reinício diário de todos os estados e acumuladores.
+- Reinício diário às 09:00 BRT no perfil WINFUT.
 - Degradação controlada quando VWAP, Trades, L1 ou Delta estiverem indisponíveis.
 - Sem score opaco: expor as condições individuais.
 - Respeitar tick size e especificação do contrato.
@@ -110,8 +116,8 @@ Cada classificação deve expor evidências, dados disponíveis, versão, parâm
 
 1. Compila no Profit One sem funções de Pro/Ultra/Scalper.
 2. Executa no Profit One em gráfico intraday WINFUT.
-3. Todos os acumuladores e referências V1 partem da abertura da sessão.
-4. Não usa dados do dia anterior em cálculos ou níveis automáticos.
+3. Todos os acumuladores e referências V1 partem das 09:00 BRT.
+4. Dados de pré-abertura e do pregão anterior não entram nos cálculos.
 5. Sweep pode ser registrado sem reclaim.
 6. Reclaim e acceptance são estados separados.
 7. Casos OHLC ambíguos são identificados, sem inventar sequência intrabar.
@@ -124,9 +130,9 @@ Cada classificação deve expor evidências, dados disponíveis, versão, parâm
 - Promessa de rentabilidade.
 - Detecção de intenção/manipulação.
 - Dependência de Cumulative Delta/OFI/L2.
-- Uso do VIX como gatilho.
+- Uso de VIX como gatilho.
 - Generalização automática para WDO, ações ou criptoativos.
 
 ## 10. Próxima etapa
 
-Fechar o modelo matemático e construir testes unitários/visuais com dados OHLCV do próprio dia, antes de codificar a primeira versão NTSL.
+Fechar os limiares e a regra de microestrutura, depois criar o indicador mínimo Profit One com sessão controlada às 09:00 e executar a matriz de compatibilidade.
