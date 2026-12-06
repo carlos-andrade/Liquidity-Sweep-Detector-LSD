@@ -1,108 +1,132 @@
 # Especificação Funcional V1 — Liquidity Sweep Detector
 
-**Versão:** V1.0-DRAFT  
+**Versão:** V1.1-DRAFT  
 **Data:** 2026-12-06  
-**Estado:** rascunho aprovado para investigação, não implementação final
+**Plataforma mínima:** Profit One  
+**Estado:** especificação em revisão; implementação ainda não iniciada
 
 ## 1. Finalidade
 
-Detectar eventos de varredura de liquidez em contexto intraday e classificar, de forma separada, se existem evidências posteriores compatíveis com reversão ou continuação.
+Detectar varreduras de referências intraday e classificar separadamente a resposta posterior do preço: reclaim, aceitação, continuação, reversão confirmada, invalidação ou expiração.
 
-## 2. Ambiente e ativo prioritário
+## 2. Plataformas e compatibilidade
 
-- Ambiente: combinado (varredura + evidência de absorção + confirmação pós-evento).
-- Mercado inicial de estudo: WINFUT.
-- Outros ativos da B3 somente após parametrização e validação próprias.
-- Plataforma de implementação a avaliar: Profit/Nelogica (NTSL), sem assumir antecipadamente que todos os dados necessários estão acessíveis.
+- Profit One é requisito mínimo obrigatório.
+- Profit Pro e Ultra são plataformas adicionais.
+- Núcleo V1 deve compilar e funcionar no Profit One.
+- Nenhuma função exclusiva de Pro, Ultra, Scalper ou Automação Premium pode ser dependência do núcleo.
+- Recursos adicionais serão ativados apenas em módulos opcionais após teste por versão/licença.
 
-## 3. Requisitos funcionais
+## 3. Escopo inicial
 
-### RF-001 — Mapeamento de níveis
+- Ativo de pesquisa: WINFUT.
+- Ambiente: intraday / Day Trade.
+- Linguagem-alvo: NTSL, subconjunto compatível com Profit One.
+- V1: indicador/detector; sem envio automático de ordens.
+- Fonte de dados primária: dados efetivamente disponíveis no Profit One.
 
-O sistema deve registrar referências de liquidez candidatas com origem, preço, horário, sessão e validade.
+## 4. Regra de sessão
+
+Todos os acumuladores, médias, estatísticas, estados transitórios e janelas do núcleo devem iniciar na abertura da sessão operacional do dia e ser reiniciados no início da sessão seguinte.
+
+Não misturar estatísticas do dia anterior com o dia atual. Na V1, níveis de sessões anteriores também ficam desativados como referências automáticas, salvo decisão expressa posterior. A abertura da sessão define o ponto zero dos cálculos diários.
+
+## 5. Requisitos funcionais
+
+### RF-001 — Mapeamento intraday
+
+Identificar referências formadas no próprio dia, conhecidas no instante de uso: abertura, máximas/mínimas intraday já observadas e pivôs somente após confirmação.
 
 ### RF-002 — Detecção de violação
 
-O sistema deve identificar negociação além de uma referência por excursão mínima parametrizável, medida em ticks e/ou unidade de volatilidade.
+Detectar excursão além da referência por limiar em ticks, usando dados disponíveis no Profit One. A detecção não depende de retorno.
 
 ### RF-003 — Registro de sweep
 
-A ocorrência candidata deve ser registrada mesmo antes de existir retorno ao nível. A detecção do evento não pode depender da confirmação da reversão.
+Registrar direção, nível, extremo, excursão, horário e qualidade dos dados.
 
-### RF-004 — Reclaim e aceitação
+### RF-004 — Reclaim
 
-O sistema deve distinguir:
-- retorno para dentro da região anterior (*reclaim*);
-- permanência/aceitação além do nível;
-- ausência de evidência suficiente.
+Detectar retorno para o lado anterior da referência dentro de janela configurável.
 
-### RF-005 — Volume e resposta do preço
+### RF-005 — Acceptance
 
-O sistema deve medir volume e deslocamento na janela do evento e comparar com uma referência estatística apropriada.
+Detectar permanência além do nível segundo regra explícita de fechamento e/ou duração. Não classificar aceitação com base em uma única violação isolada.
 
-### RF-006 — Delta e absorção
+### RF-006 — Volume e resposta do preço
 
-Quando dados de agressão confiáveis existirem, o sistema deve avaliar desequilíbrio agressor e resposta do preço. A ausência desses dados deve degradar explicitamente a confiança, nunca ser substituída silenciosamente por estimativa não identificada.
+Medir volume, número de negócios se disponível e deslocamento. Volume não pode ser rotulado como agressão ou absorção.
 
 ### RF-007 — VWAP
 
-O sistema deve fornecer contexto de preço em relação à VWAP. Regra de sessão e reinício precisam ser explícitos.
+Usar VWAP intraday somente se confirmada no Profit One. Reiniciar na abertura da sessão operacional. Se indisponível, a função VWAP do classificador deve ser marcada como indisponível, sem impedir o núcleo.
 
-### RF-008 — Volatilidade
+### RF-008 — Extensões de fluxo
 
-O sistema deve admitir contexto de volatilidade local e variável externa VIX, mantendo timestamps e fonte. O VIX não poderá ser usado como prova isolada do evento.
+Delta/agressão será módulo opcional para versões que disponibilizem as funções. Não é requisito da V1-One.
 
-### RF-009 — Confirmação estrutural
+### RF-009 — L1
 
-A hipótese de reversão só pode avançar após critérios de confirmação definidos e testados. O sistema deve também permitir classificação de continuação.
+Bid/Ask, tamanho e spread podem ser extensão opcional após validação. Snapshot estático não pode ser chamado de OFI.
 
-### RF-010 — Expiração e invalidação
+### RF-010 — Confirmação estrutural
 
-Todo evento candidato deve expirar após janela definida ou ser invalidado por critérios objetivos.
+A reversão exige critérios posteriores ao sweep, dentro de janela limitada e sem look-ahead.
 
-### RF-011 — Auditabilidade
+### RF-011 — Expiração/invalidação
 
-Cada classificação deve expor os dados, parâmetros e razões que a produziram.
+Eventos sem confirmação expiram; aceitação além do nível pode invalidar a hipótese de reversão.
 
-## 4. Classificações
+### RF-012 — Auditabilidade
+
+Cada classificação deve expor evidências, dados disponíveis, versão, parâmetros e motivo.
+
+## 6. Estados e classificações
 
 | Código | Significado |
 |---|---|
-| `SWEEP_BULLISH_CANDIDATE` | Varredura abaixo de referência; hipótese de reversão compradora ainda não confirmada |
-| `SWEEP_BEARISH_CANDIDATE` | Varredura acima de referência; hipótese de reversão vendedora ainda não confirmada |
-| `BREAKOUT_CONTINUATION` | Evidência de aceitação e continuação além da referência |
-| `REVERSAL_CONFIRMED_BULLISH` | Critérios de confirmação compradora atendidos |
-| `REVERSAL_CONFIRMED_BEARISH` | Critérios de confirmação vendedora atendidos |
-| `NO_CONFIRMATION` | Evento observado, mas evidência insuficiente |
-| `INVALIDATED` | Hipótese invalidada por regra objetiva |
+| `SWEEP_UPPER_CANDIDATE` | Excursão acima de referência intraday |
+| `SWEEP_LOWER_CANDIDATE` | Excursão abaixo de referência intraday |
+| `RECLAIM_OBSERVED` | Preço voltou ao lado anterior |
+| `ACCEPTANCE_OUTSIDE` | Critério de permanência além do nível satisfeito |
+| `REVERSAL_CONFIRMED_BULLISH` | Sweep inferior seguido de confirmação compradora |
+| `REVERSAL_CONFIRMED_BEARISH` | Sweep superior seguido de confirmação vendedora |
+| `BREAKOUT_CONTINUATION` | Aceitação/continuação além da referência |
+| `NO_CONFIRMATION` | Evidência insuficiente |
+| `INVALIDATED` | Hipótese invalidada |
 | `EXPIRED` | Janela de confirmação terminou |
 
-## 5. Requisitos não funcionais
+## 7. Requisitos não funcionais
 
-- Determinismo: mesmos dados e parâmetros devem produzir os mesmos eventos.
-- Sem look-ahead: nenhuma informação futura pode influenciar decisão anterior.
-- Rastreabilidade: cada evento deve registrar versão e parâmetros.
-- Robustez: lidar com dados ausentes, atrasados, duplicados e sessões descontínuas.
-- Desempenho: adequado à atualização intraday, a definir após conhecer a plataforma.
-- Transparência: evidências individuais devem ser visíveis; não esconder tudo em score composto.
+- Compilar no Profit One.
+- Determinismo para os mesmos dados e parâmetros.
+- Sem look-ahead ou repainting.
+- Reinício diário de todos os estados e acumuladores.
+- Degradação controlada quando VWAP, Trades, L1 ou Delta estiverem indisponíveis.
+- Sem score opaco: expor as condições individuais.
+- Respeitar tick size e especificação do contrato.
 
-## 6. Critérios de aceitação documental
+## 8. Critérios de aceitação
 
-- Definições operacionais de sweep, reclaim, aceitação e invalidação.
-- Estados temporais sem ambiguidade.
-- Separação entre detecção e confirmação.
-- Fonte e qualidade dos dados explicitadas.
-- Plano de teste sem look-ahead e com custos realistas.
-- Parâmetros iniciais identificados como hipóteses, não como valores otimizados.
+1. Compila no Profit One sem funções de Pro/Ultra/Scalper.
+2. Executa no Profit One em gráfico intraday WINFUT.
+3. Todos os acumuladores e referências V1 partem da abertura da sessão.
+4. Não usa dados do dia anterior em cálculos ou níveis automáticos.
+5. Sweep pode ser registrado sem reclaim.
+6. Reclaim e acceptance são estados separados.
+7. Casos OHLC ambíguos são identificados, sem inventar sequência intrabar.
+8. Replay e testes históricos não utilizam informação futura.
+9. Funções opcionais ausentes não impedem o núcleo.
 
-## 7. Fora do escopo da V1
+## 9. Fora do escopo
 
-- Execução automática de ordens.
-- Promessa de taxa de acerto ou rentabilidade.
-- Detecção de intenção/manipulação de participantes.
-- Uso de VIX como gatilho de entrada.
-- Generalização automática de WINFUT para WDOFUT, ações ou criptoativos.
+- Automação de ordens.
+- Promessa de rentabilidade.
+- Detecção de intenção/manipulação.
+- Dependência de Cumulative Delta/OFI/L2.
+- Uso do VIX como gatilho.
+- Generalização automática para WDO, ações ou criptoativos.
 
-## 8. Próxima etapa
+## 10. Próxima etapa
 
-Concluir pesquisa de microestrutura, fontes de dados e definições de eventos; em seguida, produzir protocolo quantitativo de validação antes de codificar o indicador.
+Fechar o modelo matemático e construir testes unitários/visuais com dados OHLCV do próprio dia, antes de codificar a primeira versão NTSL.
