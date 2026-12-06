@@ -1,9 +1,10 @@
 # Liquidity Sweep Detector (LSD)
 
 **Projeto:** Liquidity Sweep Detector — LSD  
-**Estado:** investigação e especificação inicial  
+**Estado:** investigação, especificação e preparação do primeiro ciclo de compatibilidade  
 **Versão documental:** 0.2.2  
-**Data de atualização:** 2026-12-06  
+**Data de atualização:** 2026-12-06
+**Ambiente de referência confirmado:** Profit One 5.0.4.43 (licença Cliente; build informada pelo usuário)  
 **Branch principal:** main
 
 ## Objetivo
@@ -16,7 +17,7 @@ O projeto não presume que toda violação de máxima/mínima seja manipulação
 
 A plataforma mínima suportada é Profit One. O LSD deverá funcionar no Profit One e manter compatibilidade progressiva com Profit Pro e Profit Ultra.
 
-- Profit One: núcleo funcional obrigatório; não depender de funções exclusivas de Pro/Ultra/Scalper.
+- Profit One: núcleo funcional obrigatório; ambiente de referência confirmado pelo usuário: versão 5.0.4.43, licença Cliente. Não depender de funções exclusivas de Pro/Ultra/Scalper.
 - Profit Pro: pode habilitar módulos adicionais de agressão, se a licença e a versão disponibilizarem as funções.
 - Profit Ultra: pode habilitar extensões adicionais, sem torná-las dependências do núcleo.
 
@@ -79,4 +80,4 @@ A falta de Delta/OFI não pode impedir a detecção estrutural no Profit One. O 
 
 ## Estado atual
 
-Governança, investigação inicial, matriz de compatibilidade, especificação e modelo matemático documentados. Profit One é a plataforma mínima obrigatória. Ainda não há implementação compilada nem teste prático concluído.
+Governança, investigação inicial, matriz de compatibilidade, especificação e modelo matemático documentados. Profit One 5.0.4.43 é o ambiente de referência informado. Ainda não há implementação compilada nem teste prático concluído nessa instalação.
