@@ -1,0 +1,10 @@
+// LIQUIDITY SWEEP DETECTOR — LSD
+// Smoke test: QuantityVol = volume em quantidade, com opções explícitas.
+// Referência: Manual NTSL 4.4, seção 20.102, página impressa 372.
+// False, False: sem volume projetado; SoAgressores falso.
+// Alvo: Profit One 5.0.4.43
+// Não envia ordens. Não utiliza PRINT/ConsoleLog.
+
+begin
+  Plot(QuantityVol(False, False));
+end
