@@ -151,3 +151,30 @@ Comparar Quantity e QuantityVol com os indicadores nativos antes de escolher a f
 3. integrar somente métricas cuja semântica e disponibilidade estejam comprovadas.
 
 
+
+
+## 9. Primeira implementação integrada — LSD-CORE-ONE V1.0.0-ALPHA
+
+Arquivo criado na branch `main`:
+- `src/ntsl/core/LSD_CORE_ONE_V1_0_0.src`
+
+### Escopo implementado
+
+1. Detecção de novo dia exatamente pela regra `Date <> Date[1]` fornecida pelo usuário.
+2. Reset dos estados e extremos quando a data muda.
+3. Sessão operacional habilitada somente quando `TimeExchange() >= 900`.
+4. Inicialização da máxima e mínima na primeira barra operacional processada.
+5. Atualização dos extremos usando somente barras após a ativação da sessão.
+6. Plot 1/2 para máxima/mínima; Plot 3/4 para marcar novos extremos.
+
+### Limites explícitos
+
+- V1.0.0-ALPHA ainda não foi compilada pelo usuário no Profit One 5.0.4.43.
+- Novos extremos não são classificados como sweep confirmado.
+- Não há reclaim, acceptance, confirmação estrutural, expiração ou VWAP própria nesta build.
+- A barra de inicialização às 09:00 define os extremos iniciais com High/Low da própria barra.
+- O código não envia ordens e não usa funções de Pro/Ultra/Scalper.
+
+### Próximo gate
+
+Compilar e inserir o indicador em gráfico WINFUT 60000T. Verificar: ausência de plots antes das 09:00; início dos níveis na sessão; máxima nunca decresce; mínima nunca cresce; novo dia limpa os extremos e a sessão só reativa às 09:00.
