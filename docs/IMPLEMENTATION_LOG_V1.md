@@ -180,3 +180,39 @@ Arquivo criado na branch `main`:
 ### Próximo gate
 
 Validar em replay/histórico: ausência de plots antes das 09:00; início dos níveis na sessão; máxima nunca decresce; mínima nunca cresce; novo dia limpa os extremos e a sessão só reativa às 09:00. Verificar também se Plot 3/4 marcam exclusivamente novos extremos.
+
+
+## 10. LSD-CORE-ONE V1.1.0-ALPHA — Sweep Candidate / Reclaim
+
+Arquivo criado na branch `main`:
+- `src/ntsl/core/LSD_CORE_ONE_V1_1_0_SWEEP.src`
+
+### Organização modular
+
+1. Novo Dia / Reset — usa literalmente `Date <> Date[1]`.
+2. Controle de Sessão — ativa cálculos a partir de `TimeExchange() >= 900`.
+3. Liquidity Mapping — congela máxima/mínima conhecidas antes de atualizar os extremos da barra atual.
+4. Sweep Candidate — detecta excursão mínima configurável em ticks além da referência anterior.
+5. Reclaim Observed — registra retorno do fechamento para o lado anterior da referência.
+6. Plotagem — níveis, sweep superior/inferior, reclaim superior/inferior e barra ambígua que viola ambos os lados.
+
+### Parâmetros iniciais
+
+- `HorarioAbertura = 900`;
+- `TickSize = 5.0` pontos para o perfil WINFUT;
+- `ExcursaoMinimaTicks = 1`;
+- opções independentes para exibir níveis, sweep e reclaim.
+
+### Limites e riscos a validar
+
+- Código ainda não compilado pelo usuário nesta versão.
+- O evento usa OHLC da barra; não representa sequência de negócios nem prova intenção de caça-stop.
+- Reclaim usa fechamento estritamente além do lado anterior da referência.
+- A barra que viola máxima e mínima é marcada como ambígua; não inferir a ordem intrabar.
+- Não há janela de expiração, acceptance, confirmação estrutural ou classificação de reversão nesta versão.
+- Testar atualização intrabar/replay, repetição de eventos, reset diário e níveis da sessão.
+- O parâmetro de tick é explícito; confirmar 5 pontos no instrumento/série utilizada antes de qualquer calibração diferente.
+
+### Próximo gate
+
+Compilar no Profit One 5.0.4.43 e testar em WINFUT 60000T. Validar visualmente cada plot e cenários controlados de sweep superior, sweep inferior, reclaim, dupla violação e reset de novo dia.
