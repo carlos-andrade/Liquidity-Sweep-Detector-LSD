@@ -78,7 +78,7 @@ Os protótipos foram escritos a partir do Manual NTSL 4.4 fornecido no projeto:
 
 A seção 4.2 define `Quantity` como contratos negociados por candle e `Volume` como volume financeiro. As seções 20.53 e 20.102 definem respectivamente `FinancialVol` (volume financeiro) e `QuantityVol` (volume quantidade). Portanto, P1-002 e P1-004 validam duas APIs da dimensão financeira, não duas dimensões independentes. Foi criada a auditoria `docs/NTSL_SEMANTIC_AUDIT_4.4.md` e adicionados testes P1-006/007/008 para Quantity, QuantityVol e gate de sessão.
 
-O Manual define `Date()` como data do candle (seção 16.15, p. 119) e `Time()` como hora de abertura do candle (seção 16.55, p. 166). Em gráfico 60000T, uma barra pode atravessar 09:00. OHLC agregado não separa negócios pré e pós-abertura; a barra de fronteira deve ser tratada como parcial/ambígua ou excluída de forma conservadora.
+O Manual define `Date()` como data do candle (seção 16.15, p. 119), `Time()` como hora de abertura do candle (seção 16.55, p. 166) e `TimeExchange()` como hora no timezone da bolsa (seção 16.56, p. 167). O gate WINFUT 09:00 BRT foi ajustado para usar `TimeExchange()`. Em gráfico 60000T, uma barra pode atravessar 09:00. OHLC agregado não separa negócios pré e pós-abertura; a barra de fronteira deve ser tratada como parcial/ambígua ou excluída de forma conservadora.
 
 ## 6. Próximo marco
 
