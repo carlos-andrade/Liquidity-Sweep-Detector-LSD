@@ -78,6 +78,10 @@ A falta de Delta/OFI não pode impedir a detecção estrutural no Profit One. O 
 - Registrar fontes, versão, limitações, parâmetros e resultados negativos.
 - Não declarar rentabilidade sem validação reproduzível.
 
+## Primeira implementação
+
+Foi criado `src/ntsl/core/LSD_CORE_ONE_V1_0_0.src` (V1.0.0-ALPHA), primeiro núcleo NTSL integrado. Implementa detecção de novo dia por `Date <> Date[1]`, gate às 09:00 BRT via `TimeExchange()`, inicialização e atualização de máxima/mínima da sessão e marcação visual de novos extremos. A implementação ainda aguarda compilação e execução confirmadas pelo usuário no Profit One 5.0.4.43. Não classifica extensões como sweeps confirmados e não calcula reclaim/acceptance.
+
 ## Estado atual
 
-Governança, investigação inicial, matriz de compatibilidade, especificação e modelo matemático documentados. Profit One 5.0.4.43 é o ambiente de referência informado. Ainda não há implementação compilada nem teste prático concluído nessa instalação.
+Governança, investigação, especificação, modelo matemático e primeira implementação alpha estão no repositório. Profit One 5.0.4.43 é o ambiente de referência. Os smoke tests isolados foram compilados pelo usuário; o núcleo integrado ainda não foi compilado nem testado.
