@@ -80,7 +80,7 @@ A falta de Delta/OFI não pode impedir a detecção estrutural no Profit One. O 
 
 ## Primeira implementação
 
-Foi criado `src/ntsl/core/LSD_CORE_ONE_V1_0_0.src` (V1.0.0-ALPHA), primeiro núcleo NTSL integrado. Implementa detecção de novo dia por `Date <> Date[1]`, gate às 09:00 BRT via `TimeExchange()`, inicialização e atualização de máxima/mínima da sessão e marcação visual de novos extremos. A implementação ainda aguarda compilação e execução confirmadas pelo usuário no Profit One 5.0.4.43. Não classifica extensões como sweeps confirmados e não calcula reclaim/acceptance.
+Foi criado `src/ntsl/core/LSD_CORE_ONE_V1_0_0.src` (V1.0.0-ALPHA), primeiro núcleo NTSL integrado. Implementa detecção de novo dia por `Date <> Date[1]`, gate às 09:00 BRT via `TimeExchange()`, inicialização e atualização de máxima/mínima da sessão e marcação visual de novos extremos. O usuário confirmou a compilação no Profit One 5.0.4.43 e enviou captura com níveis intradiários plotados no WINFUT 60000T. A execução visual foi aprovada parcialmente; reset entre datas, gate antes das 09:00 e marcadores de novos extremos ainda exigem validação em replay. Não classifica extensões como sweeps confirmados e não calcula reclaim/acceptance.
 
 ## Estado atual
 
