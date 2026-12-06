@@ -25,7 +25,7 @@ Antes dos testes, anotar:
 | ID | Teste | Resultado esperado |
 |---|---|---|
 | P1-001 | Abrir Editor de Estratégias | Editor acessível na licença Profit One |
-| P1-002 | Compilar indicador mínimo com OHLC | Compilação sem erro |
+| P1-002 | Compilar indicador mínimo com OHLC | **PASS — usuário confirmou compilação no Profit One 5.0.4.43; validação visual pendente** |
 | P1-003 | Ler volume da barra | Valor consistente com gráfico |
 | P1-004 | Validar tick size WIN | Preços e excursões múltiplos do tick |
 | P1-005 | Criar máxima/mínima intraday | Níveis iniciam às 09:00 BRT |
@@ -68,4 +68,4 @@ Para cada teste:
 
 P1-001 a P1-009, P1-013 e P1-014 são obrigatórios para aprovar o núcleo estrutural. P1-010, P1-011 e P1-015 devem ser testados por estarem documentados como disponíveis no Profit One; se falharem no build/licença efetivos, registrar a falha e ativar a degradação documentada. P1-012 é extensão L1 e não bloqueia o núcleo. P1-016 define se VWAP diária pode ser usada como contexto sem violar a regra de sessão.
 
-Nenhum teste foi executado nesta documentação; este arquivo é o roteiro de verificação.
+Estado atualizado em 2026-12-06: P1-002 (compilação OHLC) recebeu PASS com base na confirmação explícita do usuário. A validação visual dos quatro plots ainda está pendente. Os demais testes permanecem sem execução confirmada.
