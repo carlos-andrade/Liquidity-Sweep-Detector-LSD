@@ -1,0 +1,11 @@
+// LIQUIDITY SWEEP DETECTOR — LSD
+// Smoke test P1-010/P1-016: VWAP diária.
+// Referência: Manual NTSL 4.4, seção 20.151; período 1 = diário.
+// ATENÇÃO: este teste verifica compilação e valor da VWAP nativa.
+// Ainda NÃO comprova que o acumulador reinicia às 09:00 BRT.
+// Alvo: Profit One 5.0.4.43
+// Não envia ordens. Não utiliza PRINT/ConsoleLog.
+
+begin
+  Plot(VWAP(1));
+end
