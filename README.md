@@ -73,10 +73,18 @@ Esses estados são rótulos de pesquisa, não recomendações automáticas de co
 
 - `docs/ARCHITECTURE.md`: arquitetura funcional e fluxo de decisão.
 - `docs/SPECIFICATION_V1.md`: requisitos e especificação funcional V1.
-- `docs/RESEARCH_NOTES.md`: conceitos, hipóteses e trilha de investigação.
+- `docs/RESEARCH_NOTES.md`: conceitos, hipóteses, achados e referências de pesquisa.
+- `docs/DATA_REQUIREMENTS.md`: campos, hierarquia e qualidade dos dados necessários.
 - `docs/VALIDATION_PLAN.md`: desenho de testes e critérios de validação.
 - `docs/GLOSSARY.md`: vocabulário e definições operacionais.
 
 ## Estado atual
 
-Aprovada a abordagem combinada: detectar a varredura, avaliar absorção e exigir confirmação pós-sweep. A implementação ainda não foi iniciada. A primeira entrega é documental e investigativa; decisões dependentes de dados proprietários ou de capacidade específica do Profit permanecem pendentes de verificação.
+Aprovada a abordagem combinada: detectar a varredura, avaliar absorção e exigir confirmação pós-sweep. A primeira rodada de pesquisa documentou evidências acadêmicas sobre cascatas de stops, impacto de OFI, capacidades descritas pela Nelogica, especificações do WIN na B3 e o papel correto do VIX. A implementação ainda não foi iniciada. A disponibilidade de dados de agressão, book e funções NTSL permanece pendente de prova técnica.
+
+## Próximas etapas
+
+1. Auditar a documentação NTSL da versão de Profit utilizada.
+2. Criar uma matriz de disponibilidade: candles, negócios, agressor, delta, bid/ask, profundidade, VWAP.
+3. Formalizar matematicamente sweep, reclaim, acceptance e invalidação.
+4. Definir protocolo de rotulagem e teste histórico sem look-ahead.
