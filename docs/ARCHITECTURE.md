@@ -1,20 +1,27 @@
 # Arquitetura Técnica — Liquidity Sweep Detector
 
-**Versão:** 0.1.0  
-**Estado:** proposta arquitetural inicial  
+**Versão:** 0.2.0  
+**Estado:** arquitetura revisada  
 **Data:** 2026-12-06
 
-## 1. Objetivo arquitetural
+## 1. Requisito de plataforma
 
-Transformar a hipótese informal de caça-stop em uma cadeia auditável de eventos e evidências. O sistema não tentará descobrir ordens stop individuais ocultas; identificará padrões observáveis compatíveis com varredura de liquidez.
+A plataforma mínima obrigatória é **Profit One**. Profit Pro e Profit Ultra são extensões progressivas, nunca pré-requisitos para compilar e executar o núcleo.
+
+A arquitetura deve ser dividida em:
+- núcleo universal Profit One;
+- módulos opcionais ativados apenas quando a função, produto, licença e feed forem comprovados;
+- uma camada de capacidades que indique quais evidências estão realmente disponíveis.
+
+Nenhuma função exclusiva do Pro, Ultra ou Scalper pode ser chamada incondicionalmente pelo núcleo.
 
 ## 2. Pipeline lógico
 
 ```text
-Dados de mercado
+Dados compatíveis com Profit One
     |
     v
-Normalização e contexto da sessão
+Validação / normalização / sessão
     |
     v
 Liquidity Mapping
@@ -22,152 +29,134 @@ Liquidity Mapping
     v
 Sweep Detection
     |
-    +------> evento ausente ------> NO_EVENT
+    v
+Price + Volume + Trades Response
+    |
+    +----> retorno insuficiente -> NO_CONFIRMATION
     |
     v
-Volume / Delta / Price Response
+Reclaim / Acceptance
     |
     v
-Absorption Evidence
+Confirmação estrutural
     |
-    v
-Post-Sweep Structure
-    |
-    +------> aceitação além do nível -> BREAKOUT_CONTINUATION
-    |
-    +------> dados insuficientes ------> NO_CONFIRMATION
-    |
-    +------> falha da hipótese --------> INVALIDATED
-    |
-    v
-Classificação e registro do evento
+    +----> aceitação além do nível -> BREAKOUT_CONTINUATION
+    +----> reversão confirmada ----> REVERSAL_CONFIRMED
+    +----> janela encerrada --------> EXPIRED
+
+Módulos opcionais (não bloqueantes):
+    L1 Book -> OFI L1 experimental
+    Pro Delta -> agressão / Trade Delta / Cumulative Delta
+    Ultra -> VolumeAtPrice e extensões
 ```
 
-## 3. Camadas
+## 3. Camada de dados mínima — LSD-CORE
 
-### 3.1 Data & Session Layer
+A V1-One deve conseguir operar com:
+- timestamp/índice de barra e sessão;
+- OHLC;
+- volume negociado;
+- número de negócios, se a função estiver disponível no produto;
+- tick size do ativo;
+- referências de máximas/mínimas calculadas sem look-ahead.
 
-Responsabilidades:
-- receber candles, negócios, volume e, quando disponível, agressão;
-- aplicar validação de timestamp, sequência e integridade;
-- segmentar sessões e dias de negociação;
-- manter unidades e convenções explícitas;
-- evitar mistura de estatísticas entre sessões quando o parâmetro exigir reinício diário.
+VWAP, Trades e funções L1 serão habilitadas no núcleo somente após compilação e teste na versão Profit One utilizada. Se uma função não estiver disponível, o núcleo deve possuir alternativa baseada em dados básicos, sem simular uma variável que não existe.
 
-A origem dos dados e a granularidade disponível serão documentadas por plataforma e ativo.
+## 4. Camada L1 opcional
 
-### 3.2 Liquidity Mapping
+O manual NTSL 4.4 lista AskPrice, AskSize, BidPrice, BidSize e BookSpread como funções de disponibilidade ampla. Isso é evidência documental, não prova de atualização confiável em todos os contextos One.
 
-Referências candidatas:
-- máxima e mínima da sessão corrente;
-- máxima e mínima da sessão anterior;
-- pivôs confirmados;
-- máximas/mínimas iguais dentro de tolerância parametrizada;
+Após teste, a camada poderá:
+- medir spread;
+- medir desequilíbrio estático de tamanho no topo;
+- coletar snapshots sequenciais, se a estratégia receber atualizações suficientes.
+
+Uma fotografia estática de bid/ask não é OFI. OFI L1 exige sequência temporal de mudanças de preço/tamanho e tratamento de eventos. Se NTSL não expuser a sequência com granularidade suficiente, não declarar OFI no indicador.
+
+## 5. Camada Delta opcional
+
+O manual NTSL 4.4 identifica funções como AgressionVolBuy, AgressionVolSell e AccAgressSaldo como disponíveis em Pro/Ultra ou módulo Scalper, não como requisito universal Profit One.
+
+Consequências:
+- não referenciar essas funções no código-base One;
+- manter Delta como extensão compilada separadamente ou ativada por perfil de produto, se a arquitetura NTSL permitir;
+- não exigir o módulo Scalper;
+- verificar unidade, janela, reset, atualização e equivalência antes de usar.
+
+## 6. Camada Ultra opcional
+
+VolumeAtPrice e funcionalidades dependentes de Ultra/Automação Premium ficam fora do núcleo e não serão necessárias para V1-One.
+
+## 7. Liquidity Mapping
+
+Referências possíveis:
+- máxima/mínima da sessão corrente, usando somente informação já observada;
+- máxima/mínima da sessão anterior;
+- pivôs confirmados apenas após confirmação temporal;
+- extremos iguais com tolerância em ticks;
 - abertura da sessão;
-- níveis redondos, somente se configurados e justificados.
+- níveis redondos, quando configurados.
 
-Cada referência deve ter: identificador, preço, tipo, horário de criação, sessão de origem, estado e regra de expiração.
+Cada nível contém preço, tipo, origem, timestamp, sessão, regra de validade e estado.
 
-### 3.3 Sweep Detection
+## 8. Sweep Detection
 
-Um evento candidato requer:
-- referência válida previamente registrada;
-- preço negociado além da referência por excursão mínima configurável;
-- medição da excursão em ticks e/ou volatilidade local;
+O evento candidato requer:
+- referência conhecida antes do evento;
+- negociação/observação além da referência por excursão mínima;
+- excursão expressa em ticks;
 - janela de observação limitada;
-- classificação separada entre simples violação, retorno ao nível e aceitação além do nível.
+- registro do extremo e do tempo até o extremo.
 
-O retorno não deve ser exigido para registrar a **varredura candidata**; ele pertence à avaliação posterior. Isso evita definição circular.
+O retorno para dentro do nível não é requisito de detecção. É evento posterior (reclaim).
 
-### 3.4 Volume & Price Response
+## 9. Resposta de preço e volume
 
-Métricas candidatas:
-- volume total durante a excursão;
-- volume financeiro, quando calculável e disponível;
-- deslocamento líquido e excursão adversa/favorável;
-- volume por unidade de deslocamento;
-- comparação com distribuição histórica condicionada por horário e regime.
+No núcleo One, medir:
+- volume da barra/evento;
+- negócios, se suportado;
+- deslocamento do preço;
+- excursão e eficiência de deslocamento;
+- comparação com baseline histórico condicionado por horário/sessão.
 
-Não assumir que volume elevado, sozinho, indica absorção.
+Não inferir agressão, absorção passiva ou intenção a partir de volume total isolado.
 
-### 3.5 Delta & Absorption
+## 10. Confirmação
 
-Quando dados confiáveis de agressão estiverem disponíveis:
-- delta = volume agressor comprador − volume agressor vendedor, segundo convenção da fonte;
-- avaliar delta acumulado em janela consistente;
-- comparar agressão com resposta do preço;
-- procurar agressão intensa sem progressão proporcional;
-- confirmar se o comportamento não é explicado por baixa liquidez, mudança de regime ou erro de classificação.
+Estados posteriores:
+- RECLAIM_OBSERVED;
+- ACCEPTANCE_OUTSIDE;
+- CONFIRMATION_PENDING;
+- REVERSAL_CONFIRMED;
+- BREAKOUT_CONTINUATION;
+- INVALIDATED;
+- EXPIRED.
 
-**Limitação:** a qualidade do Cumulative Delta depende da classificação de agressor e da granularidade do feed. Dados aproximados devem ser identificados como tais.
+Critérios quantitativos serão fixados em MATHEMATICAL_MODEL_V1 e validados sem look-ahead.
 
-### 3.6 VWAP Context
-
-A VWAP é variável contextual:
-- distância do preço à VWAP;
-- inclinação/variação da VWAP;
-- recuperação ou rejeição após o evento;
-- posição do preço em relação à VWAP.
-
-A especificação de reinício da VWAP deve ser explícita por sessão. Não misturar sessões por acidente.
-
-### 3.7 Volatility Context
-
-O VIX pode ser usado como indicador externo de regime de volatilidade/aversão ao risco, com timestamp e defasagem respeitados. Não representa a volatilidade implícita do WINFUT nem confirma diretamente absorção neste contrato.
-
-Priorizar também medidas locais calculadas a partir do próprio ativo, como range, volatilidade realizada e distribuição de excursões.
-
-### 3.8 Confirmation Engine
-
-Avalia evidências independentes:
-- retorno para dentro da faixa anterior;
-- fechamento/negociação sustentada do lado recuperado;
-- mudança de estrutura de curto prazo;
-- resposta de volume e delta;
-- contexto VWAP;
-- invalidação por aceitação sustentada além da referência.
-
-A confirmação poderá ser graduada; não reduzir o evento a uma pontuação opaca sem expor as evidências.
-
-## 4. Máquina de estados conceitual
+## 11. Máquina de estados
 
 ```text
 IDLE
-  -> LEVEL_ARMED
-  -> SWEEP_CANDIDATE
-  -> RECLAIM_OBSERVED (ou ACCEPTANCE_OUTSIDE)
-  -> CONFIRMATION_PENDING
-  -> CONFIRMED_BULLISH / CONFIRMED_BEARISH
-  -> INVALIDATED / EXPIRED
+ -> LEVEL_ARMED
+ -> SWEEP_CANDIDATE
+ -> RECLAIM_OBSERVED | ACCEPTANCE_OUTSIDE
+ -> CONFIRMATION_PENDING
+ -> REVERSAL_CONFIRMED | BREAKOUT_CONTINUATION
+ -> INVALIDATED | EXPIRED
 ```
 
-As transições precisam ser mutuamente compreensíveis, temporalmente ordenadas e reproduzíveis. Um evento expirado não pode ser confirmado posteriormente sem regra explícita.
+## 12. Contrato de saída
 
-## 5. Contrato de saída
+Cada evento deve registrar:
+- event_id, ativo, sessão, timeframe;
+- referência e origem;
+- preço de referência, extremo e excursão em ticks;
+- timestamps de violação, reclaim e confirmação;
+- volume, negócios e variáveis opcionais;
+- data_quality_tier e capabilities presentes;
+- estado final, razões, versão e parâmetros.
 
-Cada evento deve registrar, no mínimo:
-- event_id;
-- ativo e sessão;
-- timestamp e timeframe/base de dados;
-- referência violada e seu tipo;
-- direção da varredura;
-- preço da referência, extremo e excursão;
-- volume e delta, com origem/qualidade;
-- estado de retorno/aceitação;
-- contexto VWAP e volatilidade;
-- estado final, razões e timestamp da decisão;
-- parâmetros e versão do algoritmo.
+## 13. Separação pesquisa/execução
 
-## 6. Separação entre pesquisa e execução
-
-A V1 é detector/classificador e instrumento de observação. Envio de ordens, sizing, stops operacionais e gestão de posição ficam fora do escopo inicial. Só poderão ser considerados após evidência estatística, simulação de custos e especificação de risco separada.
-
-## 7. Decisões pendentes
-
-- Feed e fonte oficial de negócios/volume/agressão.
-- Granularidade mínima disponível no Profit One/Pro.
-- Definição objetiva de pivô e igualdade de máximas/mínimas.
-- Tolerâncias por ativo e regime.
-- Janela máxima entre sweep e reclaim.
-- Métricas e limiares calibrados sem look-ahead.
-- Estratégia de backtest e validação walk-forward.
+V1 é indicador/detector e classificador. Não envia ordens. Gestão de posição, sizing e automação ficam fora do escopo até validação independente.
