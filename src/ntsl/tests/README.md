@@ -39,7 +39,7 @@ Não juntar os cinco testes em um único script. O isolamento permite identifica
 | Volume | Plot acompanha volume financeiro por candle, conforme manual |
 | Quantity | Plot acompanha contratos negociados por candle |
 | QuantityVol | Comparar com indicador Volume Quantidade nativo |
-| Session Gate | Gate fica 0 antes de 09:00 e 1 a partir de candle cuja abertura no timezone da bolsa é >= 09:00 |
+| Session Gate | Gate fica 0 antes da abertura regular e 1 a partir de 09:00 BRT; validar no histórico real do Profit One |
 | Trades | Plot acompanha o indicador Negócios na mesma periodicidade |
 | FinancialVol | Comparar com Volume Financeiro nativo, mantendo as mesmas opções |
 | VWAP | Comparar com VWAP diária nativa e verificar horário/escopo do reset |
@@ -66,4 +66,4 @@ Não juntar os cinco testes em um único script. O isolamento permite identifica
 | VWAP diária | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Linha plotada; comparar com VWAP nativa e verificar âncora às 09:00 BRT |
 | Quantity | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Compilou e gerou série plotada; comparar numericamente com a referência nativa de quantidade |
 | QuantityVol | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Compilou e gerou série plotada; comparar com Volume Quantidade nativo e Quantity |
-| Session Gate | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Plot 1,00 nas barras visíveis; falta exibir barras antes de 09:00 para validar 0→1 e fronteira |
+| Session Gate | PASS | PASS parcial | Captura do usuário, 2026-12-06 | Plot 1,00 nas barras visíveis; plot 1,00 nas barras visíveis; validar transição 0→1 em histórico anterior à abertura; não presumir candle atravessando a fronteira |
