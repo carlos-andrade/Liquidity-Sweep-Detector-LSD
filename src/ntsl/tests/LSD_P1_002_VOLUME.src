@@ -1,0 +1,8 @@
+// LIQUIDITY SWEEP DETECTOR — LSD
+// Smoke test P1-003: volume da barra.
+// Alvo: Profit One 5.0.4.43
+// Não envia ordens. Não utiliza PRINT/ConsoleLog.
+
+begin
+  Plot(Volume);
+end
