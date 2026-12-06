@@ -169,7 +169,9 @@ Arquivo criado na branch `main`:
 
 ### Limites explícitos
 
-- V1.0.0-ALPHA ainda não foi compilada pelo usuário no Profit One 5.0.4.43.
+- **Compilação:** PASS — usuário confirmou compilação no Profit One 5.0.4.43 em 2026-12-06.
+- **Execução visual:** PASS parcial — captura mostra as linhas horizontais/escada da máxima e mínima intradiárias sobre o gráfico WINFUT 60000T.
+- **Validação funcional completa:** pendente — confirmar reset entre datas e ausência de plots antes das 09:00 em replay/histórico que contenha a transição.
 - Novos extremos não são classificados como sweep confirmado.
 - Não há reclaim, acceptance, confirmação estrutural, expiração ou VWAP própria nesta build.
 - A barra de inicialização às 09:00 define os extremos iniciais com High/Low da própria barra.
@@ -177,4 +179,4 @@ Arquivo criado na branch `main`:
 
 ### Próximo gate
 
-Compilar e inserir o indicador em gráfico WINFUT 60000T. Verificar: ausência de plots antes das 09:00; início dos níveis na sessão; máxima nunca decresce; mínima nunca cresce; novo dia limpa os extremos e a sessão só reativa às 09:00.
+Validar em replay/histórico: ausência de plots antes das 09:00; início dos níveis na sessão; máxima nunca decresce; mínima nunca cresce; novo dia limpa os extremos e a sessão só reativa às 09:00. Verificar também se Plot 3/4 marcam exclusivamente novos extremos.
