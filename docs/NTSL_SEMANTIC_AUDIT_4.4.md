@@ -47,7 +47,23 @@ Para o escopo deste projeto, a sessão regular do WINFUT na B3 começa às 09:00
 
 A regra do LSD é objetiva: iniciar a sessão lógica na abertura regular às 09:00 BRT, usando `TimeExchange()` e a data do candle. Só tratar uma barra como atravessando a fronteira se isso for efetivamente observado no Profit One 5.0.4.43; não introduzir descarte de barra ou estado ambíguo por hipótese. O teste P1-008 confirma compilação e plot ativo nas barras visíveis, mas a transição 0→1 ainda requer histórico que mostre candles anteriores às 09:00.
 
-## 6. Fontes
+## 6. Detecção de novo dia — regra definida para o LSD
+
+O início de um novo dia de dados será identificado exatamente pela mudança da data entre o candle atual e o candle anterior:
+
+```pascal
+NovoDia := false;
+if Date <> Date[1] then
+  NovoDia := true;
+```
+
+`NovoDia` é um evento de uma barra: fica verdadeiro no primeiro candle cuja data difere da data do candle anterior e volta a falso nas barras seguintes. Esse sinal deve reinicializar os estados e acumuladores diários.
+
+A detecção de novo dia não substitui o filtro de abertura da sessão. Para o WINFUT, os acumuladores permanecem zerados/inativos até `TimeExchange() >= 900`. Assim, se houver candles de pré-abertura na nova data, o evento de mudança de data pode ocorrer antes das 09:00, mas os cálculos intradiários só começam na abertura regular.
+
+O script de teste correspondente é `src/ntsl/tests/LSD_P1_009_NEW_DAY.src`. A compilação ainda depende de confirmação do usuário no Profit One 5.0.4.43.
+
+## 7. Fontes
 
 Manual NTSL Versão 4.4, 03/08/2026:
 - Seção 4.2, p. 5 — Quantity e Volume.
