@@ -4,7 +4,7 @@
 **Alvo:** Profit One 5.0.4.43 (licença Cliente)  
 **Branch:** main  
 **Marco:** M0 — Smoke tests de compatibilidade NTSL  
-**Estado:** oito smoke tests compilados pelo usuário; P1-009 NEW_DAY criado e aguardando compilação; validação comparativa das séries e teste de fronteira de sessão ainda pendentes
+**Estado:** nove smoke tests compilados pelo usuário; P1-009 NEW_DAY compilado e com pulso visual de mudança de data; validação comparativa das séries e teste de fronteira de sessão ainda pendentes
 
 ## 1. Objetivo do marco
 
@@ -94,6 +94,14 @@ Os protótipos foram escritos a partir do Manual NTSL 4.4 fornecido no projeto:
 - **Validação numérica:** PENDENTE — não há comparação lado a lado com o indicador nativo Volume Quantidade, nem prova de equivalência barra a barra com `Quantity`.
 - **Evidência:** captura enviada pelo usuário em 2026-12-06; versão 5.0.4.43 visível na interface.
 - **Conclusão:** `QuantityVol(False, False)` compila e produz saída visual no Profit One. A equivalência numérica e o efeito dos parâmetros ainda precisam ser medidos.
+
+### P1-009 — NEW_DAY por Date <> Date[1]
+
+- **Compilação:** PASS — usuário confirmou a compilação de `LSD_P1_009_NEW_DAY.src` no Profit One 5.0.4.43.
+- **Execução/plot:** PASS — a captura mostra o sinal em nível 0 na maioria das barras e um pulso isolado em nível 1 na transição de data do histórico apresentado.
+- **Validação semântica:** PASS parcial — o comportamento visual é compatível com evento de uma barra quando `Date` difere de `Date[1]`. Para certificar integralmente, conferir que o pulso ocorre exatamente na primeira barra da nova data e apenas uma vez por mudança de data.
+- **Evidência:** captura enviada pelo usuário em 2026-12-06; gráfico WINFUT 60000T e Profit One 5.0.4.43.
+- **Conclusão:** a regra fornecida pelo usuário compila e produz o pulso esperado. A lógica está aprovada para integrar como detector de mudança de data, mantendo o gate independente de 09:00 BRT.
 
 ### P1-008 — Session Gate com TimeExchange()
 
