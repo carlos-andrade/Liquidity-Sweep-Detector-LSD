@@ -1,7 +1,7 @@
 # Testes mínimos NTSL — Profit One 5.0.4.43
 
 **Projeto:** Liquidity Sweep Detector (LSD)  
-**Status:** fontes preparadas; compilação e execução pendentes  
+**Status:** P1-001 OHLC compilado; validação visual e demais testes pendentes  
 **Ambiente-alvo:** Profit One 5.0.4.43 — licença Cliente
 
 ## Objetivo
@@ -50,7 +50,7 @@ Não juntar os cinco testes em um único script. O isolamento permite identifica
 
 | Arquivo | Compilação | Execução | Evidência | Observação |
 |---|---|---|---|---|
-| OHLC | PENDENTE | PENDENTE | — | — |
+| OHLC | PASS | PENDENTE | Captura do usuário, 2026-12-06 | Compilou no Profit One 5.0.4.43; confirmar visualmente os quatro plots |
 | Volume | PENDENTE | PENDENTE | — | — |
 | Trades | PENDENTE | PENDENTE | — | — |
 | FinancialVol | PENDENTE | PENDENTE | — | — |
