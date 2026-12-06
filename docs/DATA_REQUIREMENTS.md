@@ -1,110 +1,103 @@
 # Requisitos de Dados — LSD
 
-**Versão:** 0.1.0  
+**Versão:** 0.2.0  
 **Data:** 2026-12-06  
-**Estado:** especificação preliminar para auditoria de fontes
+**Plataforma mínima:** Profit One
 
-## 1. Objetivo
+## 1. Princípio
 
-Definir quais dados são necessários para distinguir uma violação de nível, uma possível cascata de ordens, absorção provável e reversão confirmada. A disponibilidade real em cada plataforma deve ser comprovada; não assumir que um indicador visual esteja acessível por NTSL.
+O LSD-CORE-ONE deve funcionar sem dados exclusivos do Profit Pro ou Ultra. Dados opcionais enriquecem a classificação, mas sua ausência não pode desativar a detecção estrutural.
 
-## 2. Hierarquia de dados
+## 2. Níveis de dados
 
-| Prioridade | Campo | Uso | Condição |
-|---|---|---|---|
-| P0 | Timestamp de negócio/cotação | Ordenação temporal e sessão | Obrigatório |
-| P0 | Preço negociado | Excursão, reclaim e aceitação | Obrigatório |
-| P0 | OHLC por barra ou negócio | Estrutura e referências | Obrigatório |
-| P0 | Volume negociado | Intensidade e normalização | Obrigatório |
-| P1 | Lado agressor por negócio | Delta e agressão | Necessário para Delta confiável |
-| P1 | Quantidade por negócio | Delta e intensidade | Necessário |
-| P1 | Melhor bid/ask e quantidades | Spread e OFI no topo | Recomendado |
-| P2 | Atualizações de livro e cancelamentos | OFI/eventos do book | Desejável para microestrutura mais completa |
-| P2 | Profundidade em múltiplos níveis | Liquidez disponível e absorção contextual | Desejável |
-| P2 | Volume financeiro | Valor negociado e contexto | Conforme campo/fórmula da fonte |
-| P3 | VWAP por sessão | Contexto de valor intraday | Recomendado |
-| P3 | VIX sincronizado | Regime externo de risco | Opcional |
+| Tier | Dados | Capacidade |
+|---|---|---|
+| T0 — BAR | OHLC, volume e timestamp/ordenação da barra | Sweep, excursão, reclaim, aceitação e confirmação estrutural |
+| T1 — TRADE COUNT | T0 + número de negócios, se confirmado | Intensidade de atividade por barra |
+| T2 — L1 SNAPSHOT | T1 + melhor bid/ask, tamanho e spread | Contexto L1; OFI somente se houver sequência temporal adequada |
+| T3 — CLASSIFIED FLOW | T0 + agressão classificada | Trade Delta e Cumulative Delta; não é requisito Profit One |
+| T4 — ORDER EVENTS | eventos sequenciais de livro e profundidade | OFI mais completo e pesquisa de microestrutura avançada |
 
-## 3. Distinções que não podem ser violadas
+A tier indica disponibilidade observacional, não confiança estatística.
 
-### 3.1 Volume negociado
+## 3. Dados obrigatórios do núcleo Profit One
 
-Quantidade efetivamente negociada. Não informa, isoladamente, qual lado iniciou a agressão nem quanto de liquidez passiva foi reposta.
+- série temporal de preço (OHLC ou equivalente);
+- volume negociado;
+- ordenação temporal sem look-ahead;
+- tick size correto do contrato;
+- limites de sessão e regra de reinício diário;
+- referências calculadas apenas com dados conhecidos no instante.
 
-### 3.2 Trade Delta
+## 4. Dados recomendados, sujeitos a teste no One
 
-Diferença entre volume classificado como agressão compradora e volume classificado como agressão vendedora:
+- Trades();
+- VWAP(1);
+- AskPrice(), BidPrice();
+- AskSize(), BidSize();
+- BookSpread().
 
-`Delta_t = AggBuyVolume_t - AggSellVolume_t`
+A auditoria documental indica disponibilidade ampla para diversas funções, mas cada função deverá ser compilada e testada no build/licença efetivos.
 
-A classificação do agressor depende da metodologia e qualidade da fonte.
+## 5. Dados opcionais em produtos superiores
 
-### 3.3 Cumulative Delta
+### Agressão / Delta
 
-Acumulação do Trade Delta na janela definida. O reinício da acumulação deve seguir regra explícita de sessão; nunca misturar sessões por acidente.
+O manual NTSL 4.4 lista AgressionVolBuy, AgressionVolSell, AgressionVolBalance e AccAgressSaldo para Pro, Ultra ou módulo Scalper. Essas funções não podem ser dependências do núcleo Profit One.
 
-### 3.4 Order Flow Imbalance (OFI)
+Se disponíveis em Pro:
+- verificar unidade e janela;
+- comparar saldo com compra menos venda;
+- verificar reset e atualização;
+- documentar replay e limitações históricas.
 
-Medida de desequilíbrio da oferta e demanda no livro, baseada em eventos de alteração das melhores ofertas (e, conforme definição, ordens, execuções e cancelamentos). Não equivale ao Trade Delta. A fórmula exata adotada deve ser versionada.
+### Volume por preço
 
-### 3.5 Profundidade
+VolumeAtPrice é extensão dependente de Profit Ultra/Automação Premium segundo a auditoria do manual. Não é necessário à V1-One.
 
-Quantidade disponível em níveis do livro. Uma fotografia estática não revela, sozinha, a sequência de cancelamentos, reposição ou execução. Para estudo de absorção, dados sequenciais são preferíveis.
+## 6. Distinções conceituais
 
-## 4. Proxies quando faltam dados
+- **Volume:** quantidade negociada; não identifica agressor.
+- **Trades:** número de negócios; não identifica direção.
+- **Trade Delta:** agressão compradora menos agressão vendedora, segundo classificação do feed.
+- **Cumulative Delta:** acumulação do Trade Delta na janela definida.
+- **OFI:** desequilíbrio de eventos de oferta/demanda no melhor bid/ask; requer sequência de alterações.
+- **Profundidade:** quantidade disponível em níveis do livro; snapshots isolados não revelam cancelamento/reposição.
 
-Se houver apenas candles e volume:
-- detectar apenas violação e retorno de preço;
-- classificar evidência de absorção como indisponível;
-- não fabricar Delta, OFI ou profundidade;
-- marcar explicitamente a qualidade reduzida do evento.
+## 7. Degradação controlada
 
-Se houver negócios com agressor, mas não book:
-- calcular Trade Delta;
-- avaliar resposta do preço ao fluxo;
-- não chamar Trade Delta de OFI.
+Sem agressão:
+- detectar sweep por preço;
+- medir volume e deslocamento;
+- classificar reclaim/aceitação;
+- informar `FLOW_DATA_UNAVAILABLE`;
+- não inferir absorção como fato.
 
-Se houver book L1:
-- calcular uma versão de OFI limitada ao melhor bid/ask, com fórmula documentada;
-- registrar lacunas e frequência de atualização.
+Sem L1:
+- manter o núcleo OHLCV;
+- não calcular OFI;
+- informar `BOOK_DATA_UNAVAILABLE`.
 
-Se houver book L2/eventos:
-- avaliar profundidade, reposição, cancelamento e impacto com maior granularidade.
+Sem VWAP:
+- continuar com estrutura e volume;
+- marcar contexto VWAP como indisponível;
+- não fabricar uma VWAP por aproximação sem rotulá-la como cálculo próprio.
 
-## 5. Integridade e sincronização
+## 8. Sincronização e qualidade
 
-Cada fonte deverá registrar:
-- fornecedor, produto/feed e versão;
-- timezone e precisão do timestamp;
+Registrar:
+- versão/build do Profit;
+- produto e módulos licenciados;
+- feed e ativo;
+- timezone e sessão;
 - frequência de atualização;
-- política de correção/cancelamento de negócios;
-- classificação do agressor;
-- cobertura de sessões e leilões;
-- campos ausentes e taxa de lacunas;
-- latência conhecida ou estimada;
-- regras de rolagem do contrato;
-- restrições de uso e armazenamento.
+- lacunas e duplicatas;
+- convenção de agressor, quando aplicável;
+- rolagem do contrato;
+- restrições de uso/armazenamento.
 
-## 6. Regras específicas do WIN
+## 9. WINFUT
 
-A B3 informa tick mínimo de 5 pontos e valor de R$ 0,20 por ponto para WIN. A camada de normalização deve usar o tick vigente por contrato e validar os preços recebidos. Não presumir que regras de WIN sejam aplicáveis a WDO ou outros ativos.
+A normalização deve utilizar o tick size vigente e a especificação oficial do contrato WIN. Não transportar parâmetros do WIN para WDO, ações ou criptoativos sem validação própria.
 
-Fonte: https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/futuro-mini-de-ibovespa.htm
-
-## 7. Compatibilidade Profit/NTSL — estado
-
-Ainda não verificada. A documentação da Nelogica descreve o Cumulative Delta visual e seus modos de volume, mas isso não prova exposição programática equivalente em NTSL.
-
-Fonte: https://ajuda.nelogica.com.br/hc/pt-br/articles/360048688752-Cumulative-Delta
-
-Próxima tarefa técnica: mapear funções NTSL documentadas para OHLC, volume, agressão, negócios e VWAP; testar cada função em script mínimo na versão de Profit efetivamente utilizada; registrar diferenças entre Profit One/Pro e módulos.
-
-## 8. Critério de qualidade do evento
-
-Todo evento deve carregar um campo `data_quality_tier`:
-- `TIER_0_BAR_ONLY`: candle/preço/volume, sem agressor;
-- `TIER_1_TRADE_CLASSIFIED`: negócios e lado agressor;
-- `TIER_2_L1_BOOK`: melhor bid/ask e quantidades;
-- `TIER_3_ORDER_EVENTS`: eventos de livro/profundidade com sequência.
-
-A tier não é nota de confiança estatística; apenas descreve a capacidade observacional da fonte.
+Fonte B3: https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/futuro-mini-de-ibovespa.htm
