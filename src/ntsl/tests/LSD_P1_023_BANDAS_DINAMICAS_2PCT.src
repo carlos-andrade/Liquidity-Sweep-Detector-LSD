@@ -1,0 +1,132 @@
+// ============================================================================
+// LIQUIDITY SWEEP DETECTOR — LSD
+// TESTE ISOLADO: BANDAS DINÂMICAS DE 2%
+// Versão: 1.0.0-TEST
+// Plataforma-alvo: Profit One 5.0.4.43
+// Perfil inicial: WINFUT — gráfico 60000T
+//
+// OBJETIVO
+// Exibir duas bandas percentuais derivadas dos extremos da sessão:
+//   Banda superior = máxima da sessão * (1 + DesvioPercentual / 100)
+//   Banda inferior = mínima da sessão * (1 - DesvioPercentual / 100)
+//
+// REGRAS
+// - Novo dia: Date <> Date[1], conforme regra definida pelo usuário.
+// - Acumulação somente a partir de TimeExchange() >= HorarioAbertura.
+// - Máxima acompanha novos topos da sessão.
+// - Mínima acompanha novos fundos da sessão.
+// - As bandas são recalculadas após cada atualização dos extremos.
+// - A primeira barra operacional inicializa máxima e mínima.
+// - Não classifica sweep, reclaim, reversão ou intenção institucional.
+// - Não envia ordens. Não utiliza PRINT/ConsoleLog.
+// - Arquivo independente: não altera nem substitui V1.1.0-ALPHA.
+// ============================================================================
+
+input
+  HorarioAbertura(900);
+  DesvioPercentual(2.0);
+  MostrarExtremos(true);
+  MostrarBandas(true);
+
+var
+  // ---------- MÓDULO 1 — NOVO DIA / RESET ----------
+  NovoDia          : Boolean;
+
+  // ---------- MÓDULO 2 — CONTROLE DE SESSÃO ----------
+  SessaoAtiva      : Boolean;
+
+  // ---------- MÓDULO 3 — EXTREMOS DA SESSÃO ----------
+  MaximaSessao     : Float;
+  MinimaSessao     : Float;
+
+  // ---------- MÓDULO 4 — BANDAS PERCENTUAIS ----------
+  BandaSuperior    : Float;
+  BandaInferior    : Float;
+  FatorPercentual  : Float;
+
+begin
+
+  // ==========================================================================
+  // MÓDULO 1 — NOVO DIA / RESET
+  // ==========================================================================
+  NovoDia := false;
+  if Date <> Date[1] then
+    NovoDia := true;
+
+  if NovoDia then
+  begin
+    SessaoAtiva := false;
+    MaximaSessao := 0;
+    MinimaSessao := 0;
+    BandaSuperior := 0;
+    BandaInferior := 0;
+  end;
+
+  // ==========================================================================
+  // MÓDULO 2 — CONTROLE DE SESSÃO
+  // ==========================================================================
+  if TimeExchange >= HorarioAbertura then
+  begin
+    if not SessaoAtiva then
+    begin
+      SessaoAtiva := true;
+      MaximaSessao := High;
+      MinimaSessao := Low;
+    end
+    else
+    begin
+      if High > MaximaSessao then
+        MaximaSessao := High;
+
+      if Low < MinimaSessao then
+        MinimaSessao := Low;
+    end;
+
+    // ========================================================================
+    // MÓDULO 3 — CÁLCULO DAS BANDAS
+    // ========================================================================
+    FatorPercentual := DesvioPercentual / 100.0;
+    BandaSuperior := MaximaSessao * (1 + FatorPercentual);
+    BandaInferior := MinimaSessao * (1 - FatorPercentual);
+  end;
+
+  // ==========================================================================
+  // MÓDULO 4 — PLOTAGEM
+  // Plot 1: máxima da sessão
+  // Plot 2: mínima da sessão
+  // Plot 3: banda superior (2% acima da máxima, por padrão)
+  // Plot 4: banda inferior (2% abaixo da mínima, por padrão)
+  // ==========================================================================
+  if SessaoAtiva then
+  begin
+    if MostrarExtremos then
+    begin
+      Plot(MaximaSessao);
+      Plot2(MinimaSessao);
+    end
+    else
+    begin
+      NoPlot(1);
+      NoPlot(2);
+    end;
+
+    if MostrarBandas then
+    begin
+      Plot3(BandaSuperior);
+      Plot4(BandaInferior);
+    end
+    else
+    begin
+      NoPlot(3);
+      NoPlot(4);
+    end;
+  end
+  else
+  begin
+    NoPlot(1);
+    NoPlot(2);
+    NoPlot(3);
+    NoPlot(4);
+  end;
+
+end
