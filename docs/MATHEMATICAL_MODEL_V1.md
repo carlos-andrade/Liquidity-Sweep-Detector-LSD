@@ -1,6 +1,6 @@
 # Modelo Matemático V1 — Liquidity Sweep Detector
 
-**Versão:** 0.2.0-DRAFT  
+**Versão:** 0.3.0-DRAFT  
 **Data:** 2026-12-06  
 **Plataforma mínima:** Profit One  
 **Ativo de referência:** WINFUT
@@ -16,9 +16,9 @@ Este documento define relações iniciais e não fixa limiares numéricos. Os pa
 - Nt: número de negócios, via Trades(), se validado.
 - Ft: volume financeiro, via FinancialVol(False, False), se validado.
 - Wt: VWAP diária, via VWAP(1), se validada.
-- t0: abertura da sessão operacional.
+- t0: 09:00 BRT, abertura da negociação normal WINFUT segundo a B3.
 
-Todos os acumuladores, médias, baselines e estados reiniciam em t0. Na V1, níveis automáticos são formados no próprio dia.
+O perfil V1 WINFUT começa a contar às 09:00 BRT. A pré-abertura (08:55–09:00) não entra nos acumuladores. Todos os acumuladores, médias, baselines, níveis intraday e estados reiniciam em t0. Não carregar níveis automáticos nem estatísticas do pregão anterior.
 
 ## 2. Sweep superior
 
@@ -50,7 +50,7 @@ Acceptance é permanência além do nível por K fechamentos consecutivos ou reg
 
 RVOL(t) = Vt / BaselineVolume_same_time_today
 
-O baseline usa apenas observações anteriores do dia corrente em horário comparável. Se não houver amostra suficiente, retornar BASELINE_NOT_READY; nunca preencher com dados do dia anterior.
+O baseline usa apenas observações anteriores do dia corrente a partir das 09:00, em horário comparável. Se não houver amostra suficiente, retornar BASELINE_NOT_READY; nunca preencher com dados do dia anterior.
 
 ## 8. Volume financeiro
 
@@ -64,7 +64,7 @@ Baixa eficiência de deslocamento com volume alto pode ser evidência candidata 
 
 ## 10. VWAP
 
-VWAP(1) é documentada como VWAP diária. Deve ser comparada com a VWAP nativa no gráfico e com a sessão operacional. Se a função não reiniciar no horário desejado ou não corresponder à sessão definida, a V1 deverá calcular/ancorar a VWAP por método compatível e validado, ou marcar a variável indisponível.
+VWAP(1) é documentada como VWAP diária. Deve ser comparada com a VWAP nativa no gráfico e com a sessão operacional. Se a função nativa incluir dados de pré-abertura ou não reiniciar às 09:00 BRT conforme necessário, não a aceitar automaticamente como VWAP do LSD. Nesse caso, calcular/ancorar VWAP própria com dados a partir de t0, ou marcar a variável nativa como incompatível.
 
 ## 11. Delta e OFI — extensões
 
@@ -74,7 +74,7 @@ Delta(t) = AggBuy(t) - AggSell(t)
 
 CVD(t) = soma de Delta desde t0
 
-CVD reinicia em t0. OFI requer alterações sequenciais de melhor bid/ask e quantidades; snapshot isolado não basta.
+CVD reinicia às 09:00 BRT. OFI requer alterações sequenciais de melhor bid/ask e quantidades; snapshot isolado não basta.
 
 ## 12. Confirmação estrutural
 
@@ -88,7 +88,7 @@ Com OHLC, não se sabe necessariamente se máxima ou mínima ocorreu primeiro. S
 
 IDLE -> LEVEL_ARMED -> SWEEP_CANDIDATE -> RECLAIM_OBSERVED ou ACCEPTANCE_OUTSIDE -> CONFIRMATION_PENDING -> REVERSAL_CONFIRMED ou BREAKOUT_CONTINUATION -> INVALIDATED ou EXPIRED
 
-Reinício da sessão limpa estados transitórios do dia anterior.
+Reinício às 09:00 BRT limpa estados transitórios do dia anterior.
 
 ## 15. Parâmetros pendentes
 
@@ -100,6 +100,6 @@ Reinício da sessão limpa estados transitórios do dia anterior.
 - regra de microestrutura;
 - baseline mínimo intrassessão;
 - política para barra ambígua;
-- horário exato de abertura operacional WINFUT.
+- validação do reset de VWAP(1) na sessão operacional.
 
 Nenhum valor será escolhido com base no conjunto final de teste.
