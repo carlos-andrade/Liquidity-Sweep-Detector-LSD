@@ -2,7 +2,7 @@
 
 **Projeto:** Liquidity Sweep Detector — LSD  
 **Estado:** investigação e especificação inicial  
-**Versão documental:** 0.2.0  
+**Versão documental:** 0.2.1  
 **Data de atualização:** 2026-12-06  
 **Branch principal:** `main`
 
@@ -72,6 +72,7 @@ São estados de pesquisa, não recomendações automáticas de compra/venda.
 - `docs/RESEARCH_NOTES.md`: investigação e referências.
 - `docs/DATA_REQUIREMENTS.md`: dados e qualidade.
 - `docs/NTSL_COMPATIBILITY_AUDIT.md`: compatibilidade por produto.
+- `docs/PROFIT_ONE_TEST_MATRIX.md`: testes obrigatórios no Profit One.
 - `docs/VALIDATION_PLAN.md`: protocolo de validação.
 - `docs/GLOSSARY.md`: glossário.
 
@@ -90,4 +91,4 @@ São estados de pesquisa, não recomendações automáticas de compra/venda.
 
 ## Estado atual
 
-Governança e documentação inicial estabelecidas. A pesquisa de microestrutura está em andamento. O requisito Profit One foi elevado a critério obrigatório. Ainda não há implementação compilada nem teste de compatibilidade realizado na plataforma.
+Governança e documentação inicial estabelecidas. A pesquisa de microestrutura está em andamento. O requisito Profit One foi elevado a critério obrigatório. O modelo matemático inicial e a matriz de testes foram registrados. Ainda não há implementação compilada nem teste de compatibilidade realizado na plataforma.
