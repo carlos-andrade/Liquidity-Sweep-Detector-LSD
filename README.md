@@ -82,6 +82,10 @@ A falta de Delta/OFI não pode impedir a detecção estrutural no Profit One. O 
 
 Foi criado `src/ntsl/core/LSD_CORE_ONE_V1_0_0.src` (V1.0.0-ALPHA), primeiro núcleo NTSL integrado. Implementa detecção de novo dia por `Date <> Date[1]`, gate às 09:00 BRT via `TimeExchange()`, inicialização e atualização de máxima/mínima da sessão e marcação visual de novos extremos. O usuário confirmou a compilação no Profit One 5.0.4.43 e enviou captura com níveis intradiários plotados no WINFUT 60000T. A execução visual foi aprovada parcialmente; reset entre datas, gate antes das 09:00 e marcadores de novos extremos ainda exigem validação em replay. Não classifica extensões como sweeps confirmados e não calcula reclaim/acceptance.
 
+## Nova versão em teste
+
+Foi criada `src/ntsl/core/LSD_CORE_ONE_V1_1_0_SWEEP.src` (V1.1.0-ALPHA), com organização modular inspirada no padrão de engenharia do BRICKMASTER. Inclui detecção de sweep superior/inferior por excursão configurável, reclaim por fechamento e marcação de barra ambígua. **Ainda não compilada** no Profit One; não substituir a V1.0.0-ALPHA já compilada até a nova versão passar pelos testes.
+
 ## Estado atual
 
 Governança, investigação, especificação, modelo matemático e primeira implementação alpha estão no repositório. Profit One 5.0.4.43 é o ambiente de referência. Os smoke tests isolados foram compilados pelo usuário; o núcleo integrado ainda não foi compilado nem testado.
